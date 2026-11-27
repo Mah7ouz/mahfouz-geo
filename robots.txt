@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mah7ouz.github.io/mahfouz-geo/sitemap.xml
