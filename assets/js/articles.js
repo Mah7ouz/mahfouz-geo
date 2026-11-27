@@ -92,7 +92,8 @@
           // Strip a leading H1 (title is already shown in the hero)
           md = md.replace(/^\s*#\s+[^\n]+\n+/, "");
           if (window.marked) {
-            body.innerHTML = window.marked.parse(md);
+            var html = window.marked.parse(md);
+          body.innerHTML = window.DOMPurify ? window.DOMPurify.sanitize(html) : html;
           } else {
             // Minimal fallback: paragraphs and headings only
             body.innerHTML = md.split(/\n{2,}/).map(function (p) {
