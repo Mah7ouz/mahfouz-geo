@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محاكي منجم الفوسفات المفتوح | محمد محفوظ</title>
+<meta name="description" content="محاكي تفاعلي ثلاثي الأبعاد لمنجم فوسفات مفتوح — يعمل من المتصفح مباشرة. كاميرات مدارية وطيران ومشي، عمود طبقي من قياس الموقع، وبيانات المعدات والطبقات بضغطة واحدة.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  .sim-hero { padding: 150px 0 90px; background: radial-gradient(900px 500px at 80% -20%, #1b5563 0%, transparent 60%), linear-gradient(160deg, var(--deep), var(--deep-2)); color: #fff; position: relative; overflow: hidden; }
+  .sim-hero::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px); background-size: 30px 30px; }
+  .sim-hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; position: relative; }
+  .sim-hero h1 { color: #fff; font-size: clamp(1.9rem, 4.4vw, 2.7rem); }
+  .sim-hero .lead { color: rgba(255,255,255,.8); margin: 16px 0 28px; font-size: 1.1rem; }
+  .sim-shot-main { border-radius: 22px; overflow: hidden; box-shadow: var(--shadow-lg); border: 1px solid rgba(255,255,255,.15); }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+  .badge { background: rgba(201,154,60,.14); border: 1px solid rgba(201,154,60,.4); color: var(--accent); padding: 6px 14px; border-radius: 999px; font-size: .82rem; font-weight: 700; }
+  .video-wrap { border-radius: 22px; overflow: hidden; box-shadow: var(--shadow-lg); border: 1px solid var(--line); background: var(--deep); }
+  .video-wrap video { width: 100%; display: block; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .gallery figure { margin: 0; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--card); transition: transform .3s, box-shadow .3s; }
+  .gallery figure:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+  .gallery img { width: 100%; height: auto; }
+  .gallery figcaption { padding: 12px 16px; font-size: .9rem; color: var(--muted); font-weight: 500; }
+  .spec-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  .spec-table th, .spec-table td { padding: 14px 20px; text-align: right; border-bottom: 1px solid var(--line); font-size: .97rem; }
+  .spec-table tr:last-child th, .spec-table tr:last-child td { border-bottom: 0; }
+  .spec-table th { font-family: var(--font-head); width: 34%; color: var(--deep-3); background: #fbf9f4; }
+  .strata-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
+  .strata-row { display: flex; align-items: center; gap: 14px; padding: 11px 0; border-bottom: 1px dashed var(--line); }
+  .strata-row:last-child { border: 0; }
+  .strata-swatch { width: 40px; height: 22px; border-radius: 6px; flex: none; border: 1px solid rgba(0,0,0,.12); }
+  .strata-row strong { font-family: var(--font-head); }
+  .strata-row .depth { margin-inline-start: auto; color: var(--accent-strong); font-weight: 700; font-family: var(--font-head); }
+  .strata-note { color: var(--muted); font-size: .88rem; margin-top: 14px; }
+  @media (max-width: 992px) { .sim-hero-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .gallery { grid-template-columns: 1fr; } .spec-table th { width: 42%; } }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="brand">
+      <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <circle cx="24" cy="24" r="22" fill="#103038" stroke="#c99a3c" stroke-width="2"/>
+        <path d="M10 30 L19 17 L25 25 L30 19 L38 30 Z" fill="#c99a3c"/>
+        <path d="M10 33 H38" stroke="#c99a3c" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+        <path d="M13 37 H35" stroke="#c99a3c" stroke-width="2" stroke-linecap="round" opacity=".35"/>
+      </svg>
+      <span class="brand-name">محمد محفوظ<small>جيولوجي تعدين · MINING GEOLOGIST</small></span>
+    </a>
+    <nav class="nav" id="nav">
+      <a class="nav-link" href="index.html">الرئيسية</a>
+      <a class="nav-link" href="index.html#services">الخدمات</a>
+      <a class="nav-link active" href="simulator.html">المحاكي</a>
+      <a class="nav-link" href="articles.html">المقالات</a>
+      <a class="nav-link" href="about.html">عنّي</a>
+      <a class="btn btn-accent btn-sm" href="contact.html">اطلب استشارة</a>
+    </nav>
+    <button class="burger" aria-label="القائمة" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<section class="sim-hero">
+  <div class="container sim-hero-grid">
+    <div>
+      <div class="badge-row">
+        <span class="badge">ثلاثي الأبعاد</span>
+        <span class="badge">يعمل من المتصفح</span>
+        <span class="badge">مجاني</span>
+        <span class="badge">مبني على قياس موقع حقيقي</span>
+      </div>
+      <h1>محاكي منجم الفوسفات المفتوح</h1>
+      <p class="lead">مشهد تفاعلي ثلاثي الأبعاد لمنجم فوسفات مفتوح: الحفرة بمدرجاتها، المعدات أثناء العمل، طرق النقل، وأكوام الخام — مع عمود طبقي من قياس ميداني حقيقي وبيانات لكل معدة وطبقة بضغطة واحدة. طوّرته ليشرح التعدين المفتوح بصريًا للمتخصصين وغير المتخصصين.</p>
+      <div class="hero-actions">
+        <a class="btn btn-accent" href="https://phosphate-mine.surge.sh/" target="_blank" rel="noopener">افتح المحاكي الآن
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#demo-video">شاهد الفيديو التعريفي</a>
+      </div>
+    </div>
+    <div class="sim-shot-main reveal visible">
+      <img src="assets/img/sim-hero.jpg" alt="مشهد المحاكي: حفرة منجم الفوسفات بمدرجاتها ومعداتها" style="width:100%;height:auto">
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head center reveal">
+      <span class="eyebrow">ماذا يقدم؟</span>
+      <h2 class="section-title">أدوات استكشاف كاملة داخل المنجم</h2>
+      <p class="section-sub">تحكم حر في الكاميرا وبيانات فورية لكل عنصر في المشهد.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></div>
+        <h3>أربعة أوضاع للكاميرا</h3>
+        <p>مداري للفّ حول الموقع من أي زاوية، طيران، مشي داخل الحفرة بين المدرجات، ومنظر عام يكشف تخطيط المنجم بالكامل.</p>
+      </div>
+      <div class="service-card reveal" data-delay="1">
+        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5" opacity=".5"/></svg></div>
+        <h3>عمود طبقي من قياس الموقع</h3>
+        <p>التتابع الطبقي والأسماك مأخوذة من قياس المهندس بالموقع: طفلة Dakhla، مارل، فوسفات Duwi، حجر جيري، الخام، وطفلة Quseir الملونة.</p>
+      </div>
+      <div class="service-card reveal" data-delay="2">
+        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h16M6 20V9l6-5 6 5v11"/><path d="M3 9l3-4h12l3 4"/></svg></div>
+        <h3>معدات ببيانات حقيقية</h3>
+        <p>اضغط أي معدة — مثل حفار فولفو EC300 — لتظهر مواصفاتها: الوزن، قدرة الغرفة، ودورها في فك وتحميل الخام.</p>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div>
+        <h3>بلا تثبيت</h3>
+        <p>يعمل مباشرة من المتصفح على الموبايل والتابلت والكمبيوتر — شارك الرابط مع أي شخص ويفتح في ثوانٍ.</p>
+      </div>
+      <div class="service-card reveal" data-delay="1">
+        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></div>
+        <h3>للتدريب والشرح</h3>
+        <p>أداة مثالية لشرح مراحل التعدين المفتوح في العروض والتدريب، ولمحاكاة شكل المنجم قبل زيارة الموقع.</p>
+      </div>
+      <div class="service-card reveal" data-delay="2">
+        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.4 4.8 5.3.8-3.8 3.7.9 5.3-4.8-2.5-4.8 2.5.9-5.3L2.3 7.6l5.3-.8z"/></svg></div>
+        <h3>مبني على لقطات حقيقية</h3>
+        <p>المشهد والخامات مستمدة من لقطات منجم حقيقي، مع تبسيط مدروس للأعماق حتى تبقى الفكرة واضحة.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section tint" id="demo-video">
+  <div class="container">
+    <div class="section-head center reveal">
+      <span class="eyebrow">الفيديو</span>
+      <h2 class="section-title">جولة سريعة في المحاكي</h2>
+      <p class="section-sub">دقيقة واحدة تشوف فيها كل أوضاع الكاميرا والبيانات المتاحة.</p>
+    </div>
+    <div class="video-wrap reveal" data-delay="1" style="max-width:860px;margin-inline:auto">
+      <video controls preload="metadata" poster="assets/img/sim-poster.jpg" playsinline>
+        <source src="assets/video/sim-intro.mp4" type="video/mp4">
+        متصفحك لا يدعم تشغيل الفيديو — <a href="https://phosphate-mine.surge.sh/" style="color:var(--accent)">افتح المحاكي مباشرة</a>.
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head center reveal">
+      <span class="eyebrow">لقطات</span>
+      <h2 class="section-title">من داخل المحاكي</h2>
+    </div>
+    <div class="gallery">
+      <figure class="reveal"><img src="assets/img/sim-1.jpg" alt="منظر مداري لحفرة المنجم والمعدات" loading="lazy"><figcaption>الكاميرا المدارية: الحفرة بمدرجاتها والمعدات أثناء العمل</figcaption></figure>
+      <figure class="reveal" data-delay="1"><img src="assets/img/sim-2.jpg" alt="المنظر العام لتخطيط الموقع" loading="lazy"><figcaption>المنظر العام: تخطيط الموقع وطرق النقل وأكوام الخام</figcaption></figure>
+      <figure class="reveal" data-delay="1"><img src="assets/img/sim-3.jpg" alt="وضع المشي داخل الحفرة" loading="lazy"><figcaption>وضع المشي: التجوّل بين الطبقات من قاع الحفرة</figcaption></figure>
+      <figure class="reveal" data-delay="2"><img src="assets/img/sim-4.jpg" alt="بيانات حفار فولفو EC300" loading="lazy"><figcaption>بطاقة بيانات المعدة: حفار فولفو EC300 ومواصفاته</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section tint">
+  <div class="container split" style="align-items:start">
+    <div class="reveal">
+      <span class="eyebrow">المواصفات</span>
+      <h2 class="section-title" style="margin-bottom:24px">بيانات تقنية</h2>
+      <table class="spec-table">
+        <tr><th>نوع الأداة</th><td>محاكاة تفاعلية ثلاثية الأبعاد (Web)</td></tr>
+        <tr><th>التشغيل</th><td>من المتصفح مباشرة — بلا تحميل أو تثبيت</td></tr>
+        <tr><th>الأجهزة</th><td>موبايل وتابلت وكمبيوتر</td></tr>
+        <tr><th>أوضاع الكاميرا</th><td>مداري · طيران · مشي · منظر عام</td></tr>
+        <tr><th>التحكم</th><td>سحب للفّ، عجلة للزوم، Shift+سحب للتحريك، WASD للحركة</td></tr>
+        <tr><th>البيانات التفاعلية</th><td>بطاقة بيانات لكل معدة وطبقة وكومة خام بالضغط عليها</td></tr>
+        <tr><th>مصدر البيانات</th><td>لقطات وقياسات موقع حقيقي (العمق مبسّط في النموذج)</td></tr>
+        <tr><th>التقنية</th><td>Three.js / WebGL</td></tr>
+      </table>
+    </div>
+    <div class="strata-card reveal" data-delay="1">
+      <span class="eyebrow">من قياس الموقع</span>
+      <h2 class="section-title" style="margin-bottom:18px;font-size:1.4rem">العمود الطبقي في المحاكي</h2>
+      <div class="strata-row"><span class="strata-swatch" style="background:#c9b18a"></span><strong>طفلة — Dakhla</strong><span class="depth">15 م</span></div>
+      <div class="strata-row"><span class="strata-swatch" style="background:#9a9a92"></span><strong>مارل</strong><span class="depth">0.5 م</span></div>
+      <div class="strata-row"><span class="strata-swatch" style="background:#8a7d6b"></span><strong>فوسفات — Duwi</strong><span class="depth">1 م</span></div>
+      <div class="strata-row"><span class="strata-swatch" style="background:#d8d5cd"></span><strong>حجر جيري</strong><span class="depth">2 م</span></div>
+      <div class="strata-row"><span class="strata-swatch" style="background:#8c4a3c"></span><strong>فوسفات (خام)</strong><span class="depth">1 م</span></div>
+      <div class="strata-row"><span class="strata-swatch" style="background:#a45a52"></span><strong>طفلة ملونة — Quseir</strong><span class="depth">—</span></div>
+      <p class="strata-note">التتابع والأسماك من قياس المهندس بالموقع، والعمق في النموذج مبسّط لغرض العرض.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="cta-band reveal">
+      <h2>جرّب المحاكي بنفسك</h2>
+      <p>يفتح في ثوانٍ من المتصفح، على أي جهاز. ولو عندك ملاحظة أو فكرة تطوير، قولّي.</p>
+      <div class="hero-actions">
+        <a class="btn btn-accent" href="https://phosphate-mine.surge.sh/" target="_blank" rel="noopener">افتح المحاكي
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="contact.html">أرسل ملاحظاتك</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a href="index.html" class="brand">
+          <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <circle cx="24" cy="24" r="22" fill="#103038" stroke="#c99a3c" stroke-width="2"/>
+            <path d="M10 30 L19 17 L25 25 L30 19 L38 30 Z" fill="#c99a3c"/>
+            <path d="M10 33 H38" stroke="#c99a3c" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+            <path d="M13 37 H35" stroke="#c99a3c" stroke-width="2" stroke-linecap="round" opacity=".35"/>
+          </svg>
+          <span class="brand-name">محمد محفوظ<small>جيولوجي تعدين · MINING GEOLOGIST</small></span>
+        </a>
+        <p>استشارات جيولوجية وتعدينية متخصصة في الفوسفات: تقارير، دراسات فنية، تقدير احتياطات، خرائط، حصر ومستخلصات، ومتابعات دورية للمناجم.</p>
+      </div>
+      <div>
+        <h4 class="footer-title">روابط سريعة</h4>
+        <ul class="footer-links">
+          <li><a href="index.html">الرئيسية</a></li>
+          <li><a href="index.html#services">الخدمات</a></li>
+          <li><a href="simulator.html">محاكي المنجم</a></li>
+          <li><a href="articles.html">المقالات</a></li>
+          <li><a href="about.html">عنّي</a></li>
+          <li><a href="contact.html">تواصل</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-title">تواصل معي</h4>
+        <ul class="footer-contact">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg><a href="mailto:mmahfouz355@gmail.com"><span>mmahfouz355@gmail.com</span></a></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><a href="tel:+201274992589"><span>+20 127 499 2589</span></a></li>
+          <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12a9 9 0 1 0-16.5 5.1L3 21l4-1.4A9 9 0 0 0 21 12zm-4.6 3.1c-.2.5-1.1 1-1.5 1-.4.1-.9.1-1.5-.1-2.6-.8-4.3-3.7-4.4-3.9-.1-.2-1.1-1.4-1.1-2.7 0-1.3.7-1.9.9-2.2.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l.9-1c.2-.3.4-.2.7-.1l1.9.9c.3.2.5.2.6.4 0 .1 0 .6-.2 1.1z"/></svg><a href="https://wa.me/201091295561" target="_blank" rel="noopener"><span>+20 109 129 5561</span></a></li>
+          <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.6 4.7 6V21h-4v-5.5c0-1.3 0-3-1.9-3s-2.2 1.4-2.2 2.9V21H9z"/></svg><a href="https://www.linkedin.com/in/geoma7fouz" target="_blank" rel="noopener">linkedin.com/in/geoma7fouz</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">جميع الحقوق محفوظة © <span data-year>٢٠٢٦</span> — محمد محفوظ، جيولوجي تعدين</div>
+  </div>
+</footer>
+
+<a class="wa-float" href="https://wa.me/201091295561" target="_blank" rel="noopener" aria-label="تواصل واتساب">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12a9 9 0 1 0-16.5 5.1L3 21l4-1.4A9 9 0 0 0 21 12zm-4.6 3.1c-.2.5-1.1 1-1.5 1-.4.1-.9.1-1.5-.1-2.6-.8-4.3-3.7-4.4-3.9-.1-.2-1.1-1.4-1.1-2.7 0-1.3.7-1.9.9-2.2.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l.9-1c.2-.3.4-.2.7-.1l1.9.9c.3.2.5.2.6.4 0 .1 0 .6-.2 1.1z"/></svg>
+</a>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>
