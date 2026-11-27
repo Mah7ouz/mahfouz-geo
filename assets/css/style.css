@@ -204,6 +204,7 @@ ul { list-style: none; }
   transition: transform .35s ease, background .35s;
 }
 .service-icon svg { width: 30px; height: 30px; }
+.service-icon img { width: 60px; height: 60px; border-radius: 16px; object-fit: contain; background: #fff; display: block; border: 1px solid rgba(30,25,15,.08); box-sizing: border-box; }
 .service-card:hover .service-icon { transform: rotate(-6deg) scale(1.08); background: rgba(201, 154, 60, 0.24); }
 .service-card h3 { font-size: 1.15rem; margin-bottom: 10px; }
 .service-card p { color: var(--muted); font-size: .96rem; }
