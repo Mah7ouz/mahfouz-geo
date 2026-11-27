@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة المقالات | محمد محفوظ</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+</head>
+<body>
+
+<header class="site-header scrolled">
+  <div class="container header-inner">
+    <a href="index.html" class="brand">
+      <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <circle cx="24" cy="24" r="22" fill="#103038" stroke="#c99a3c" stroke-width="2"/>
+        <path d="M10 30 L19 17 L25 25 L30 19 L38 30 Z" fill="#c99a3c"/>
+        <path d="M10 33 H38" stroke="#c99a3c" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+        <path d="M13 37 H35" stroke="#c99a3c" stroke-width="2" stroke-linecap="round" opacity=".35"/>
+      </svg>
+      <span class="brand-name">محمد محفوظ<small>لوحة نشر المقالات</small></span>
+    </a>
+    <nav class="nav" id="nav">
+      <a class="nav-link" href="index.html">الرئيسية</a>
+      <a class="nav-link" href="articles.html">المقالات</a>
+    </nav>
+    <button class="burger" aria-label="القائمة" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<section class="section" style="padding-top:140px">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">لوحة التحكم</span>
+      <h1 class="section-title">نشر مقال جديد</h1>
+      <p class="section-sub">اكتب المقال هنا واضغط «نشر» — يُرفع تلقائيًا إلى الموقع ويظهر في صفحة المقالات والرئيسية.</p>
+    </div>
+
+    <div class="admin-note">
+      النشر المباشر يحتاج <strong>رمز وصول GitHub</strong> (Personal Access Token) بصلاحية <span class="code-inline">Contents: Read and write</span> على الريبو فقط. يُحفظ الرمز في متصفحك وحدك ولا يُرسل لأي جهة غير GitHub. بدون رمز، يمكنك تنزيل ملفات المقال ورفعها يدويًا على الريبو.
+      <details class="help-box" style="margin-top:10px">
+        <summary>كيف أنشئ رمز الوصول؟</summary>
+        من GitHub: Settings ← Developer settings ← Personal access tokens ← Fine-grained tokens ← Generate new token. اختر الريبو الخاص بالموقع فقط، ومن صلاحيات Repository فعّل <span class="code-inline">Contents: Read and write</span>، ثم انسخ الرمز والصقه هنا مرة واحدة.
+      </details>
+    </div>
+
+    <div class="admin-grid">
+      <div>
+        <div class="field">
+          <label for="a-token">رمز وصول GitHub (يُحفظ محليًا في متصفحك)</label>
+          <input id="a-token" class="mono" type="password" placeholder="github_pat_...">
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="a-title">عنوان المقال <span class="req">*</span></label>
+            <input id="a-title" type="text" placeholder="مثال: أساسيات تقدير الاحتياطات">
+          </div>
+          <div class="field">
+            <label for="a-slug">الرابط (يُنشأ تلقائيًا، إنجليزي بدون مسافات)</label>
+            <input id="a-slug" class="mono" type="text" placeholder="reserve-estimation-basics">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="a-date">التاريخ</label>
+            <input id="a-date" class="mono" type="date">
+          </div>
+          <div class="field">
+            <label for="a-tags">وسوم (افصل بفاصلة)</label>
+            <input id="a-tags" type="text" placeholder="فوسفات, تقدير احتياطات">
+          </div>
+        </div>
+        <div class="field">
+          <label for="a-excerpt">مقتطف قصير يظهر في القوائم <span class="req">*</span></label>
+          <input id="a-excerpt" type="text" placeholder="سطر أو سطران يلخصان المقال">
+        </div>
+        <div class="field">
+          <label for="a-body">نص المقال (Markdown)</label>
+          <div class="toolbar">
+            <button type="button" data-md="## عنوان فرعي">عنوان</button>
+            <button type="button" data-md="**نص عريض**">عريض</button>
+            <button type="button" data-md="- نقطة أولى&#10;- نقطة ثانية">قائمة</button>
+            <button type="button" data-md="> اقتباس مهم">اقتباس</button>
+            <button type="button" data-md="[نص الرابط](https://example.com)">رابط</button>
+          </div>
+          <textarea id="a-body" style="min-height:320px" placeholder="## المقدمة&#10;&#10;اكتب المقال هنا..."></textarea>
+        </div>
+        <div class="hero-actions" style="margin-bottom:0">
+          <button class="btn btn-accent" id="a-publish" type="button">
+            نشر المقال على الموقع
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+          </button>
+          <button class="btn btn-outline" id="a-download" type="button">تنزيل الملفات للرفع اليدوي</button>
+        </div>
+        <div class="form-status" id="a-status" role="status"></div>
+      </div>
+      <div class="admin-preview">
+        <span class="eyebrow">معاينة حية</span>
+        <h2 id="p-title" style="margin-bottom:8px">عنوان المقال يظهر هنا</h2>
+        <div class="article-content" id="p-body" style="color:var(--muted)"><p>ابدأ الكتابة لترى المعاينة هنا مباشرة.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="assets/js/main.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>
