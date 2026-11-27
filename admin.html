@@ -38,23 +38,15 @@
     <div class="section-head">
       <span class="eyebrow">لوحة التحكم</span>
       <h1 class="section-title">نشر مقال جديد</h1>
-      <p class="section-sub">اكتب المقال هنا واضغط «نشر» — يُرفع تلقائيًا إلى الموقع ويظهر في صفحة المقالات والرئيسية.</p>
+      <p class="section-sub">اكتب المقال وراجع المعاينة الحية، ثم اضغط «تنزيل الملفات» وابعتها لمساعدك — يظهر مقالك على الموقع خلال دقائق.</p>
     </div>
 
     <div class="admin-note">
-      النشر المباشر يحتاج <strong>رمز وصول GitHub</strong> (Personal Access Token) بصلاحية <span class="code-inline">Contents: Read and write</span> على الريبو فقط. يُحفظ الرمز في متصفحك وحدك ولا يُرسل لأي جهة غير GitHub. بدون رمز، يمكنك تنزيل ملفات المقال ورفعها يدويًا على الريبو.
-      <details class="help-box" style="margin-top:10px">
-        <summary>كيف أنشئ رمز الوصول؟</summary>
-        من GitHub: Settings ← Developer settings ← Personal access tokens ← Fine-grained tokens ← Generate new token. اختر الريبو الخاص بالموقع فقط، ومن صلاحيات Repository فعّل <span class="code-inline">Contents: Read and write</span>، ثم انسخ الرمز والصقه هنا مرة واحدة.
-      </details>
+      ثلاث خطوات فقط: اكتب المقال بالأسفل، راجع المعاينة، ثم اضغط «تنزيل الملفات» وابعت الملفين لمساعدك (إنستنكت) — يتولى نشر المقال على الموقع فورًا. لا يحتاج الأمر أي إعداد أو تسجيل دخول.
     </div>
 
     <div class="admin-grid">
       <div>
-        <div class="field">
-          <label for="a-token">رمز وصول GitHub (يُحفظ محليًا في متصفحك)</label>
-          <input id="a-token" class="mono" type="password" placeholder="github_pat_...">
-        </div>
         <div class="form-row">
           <div class="field">
             <label for="a-title">عنوان المقال <span class="req">*</span></label>
@@ -90,12 +82,21 @@
           </div>
           <textarea id="a-body" style="min-height:320px" placeholder="## المقدمة&#10;&#10;اكتب المقال هنا..."></textarea>
         </div>
+        <details class="help-box" style="margin-bottom:14px">
+          <summary>متقدم: تفعيل النشر المباشر بضغطة واحدة (اختياري)</summary>
+          <p style="margin:10px 0">النشر المباشر يحتاج رمز وصول GitHub (Personal Access Token) بصلاحية <span class="code-inline">Contents: Read and write</span> على الريبو فقط. يُحفظ الرمز في متصفحك وحدك ولا يُرسل لأي جهة غير GitHub.</p>
+          <p style="margin:10px 0">من GitHub: Settings ← Developer settings ← Personal access tokens ← Fine-grained tokens ← Generate new token. اختر الريبو الخاص بالموقع فقط، ومن صلاحيات Repository فعّل <span class="code-inline">Contents: Read and write</span>، ثم انسخ الرمز والصقه هنا مرة واحدة.</p>
+          <div class="field">
+            <label for="a-token">رمز وصول GitHub (يُحفظ محليًا في متصفحك)</label>
+            <input id="a-token" class="mono" type="password" placeholder="github_pat_...">
+          </div>
+        </details>
         <div class="hero-actions" style="margin-bottom:0">
-          <button class="btn btn-accent" id="a-publish" type="button">
-            نشر المقال على الموقع
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+          <button class="btn btn-accent" id="a-download" type="button">
+            تنزيل ملفات المقال
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
           </button>
-          <button class="btn btn-outline" id="a-download" type="button">تنزيل الملفات للرفع اليدوي</button>
+          <button class="btn btn-outline" id="a-publish" type="button">نشر مباشر (بعد التفعيل من «متقدم»)</button>
         </div>
         <div class="form-status" id="a-status" role="status"></div>
       </div>

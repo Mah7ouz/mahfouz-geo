@@ -97,7 +97,7 @@
 
   $("a-publish").addEventListener("click", function () {
     var art = collect(); if (!art) return;
-    if (!tokenEl.value.trim()) { show("err", "الصق رمز وصول GitHub أولًا، أو استخدم زر التنزيل للرفع اليدوي."); return; }
+    if (!tokenEl.value.trim()) { show("err", "النشر المباشر غير مفعّل بعد. نزّل الملفات وابعتها لمساعدك، أو فعّل النشر المباشر من قسم «متقدم» أعلى الأزرار."); return; }
     localStorage.setItem("gh_token", tokenEl.value.trim());
     show("ok", "جاري النشر...");
 
@@ -140,7 +140,7 @@
     }).then(function () {
       show("ok", "تم النشر ✓ — سيظهر المقال على الموقع خلال دقيقة تقريبًا (مدة تحديث GitHub Pages). الرابط: <a class='code-inline' href='article.html?slug=" + art.slug + "' target='_blank'>article.html?slug=" + art.slug + "</a>");
     }).catch(function (err) {
-      show("err", "تعذّر النشر: " + (err && err.message ? String(err.message) : "خطأ غير متوقع") + ". تأكد من صلاحية الرمز وصلاحياته على الريبو، أو نزّل الملفات وارفعها يدويًا.");
+      show("err", "تعذّر النشر المباشر: " + (err && err.message ? String(err.message) : "خطأ غير متوقع") + ". نزّل الملفات وابعتها لمساعدك بدلًا من ذلك.");
     });
   });
 
@@ -157,6 +157,6 @@
     dl(art.slug + ".md", art.md);
     var entry = JSON.stringify([{ slug: art.slug, title: art.title, excerpt: art.excerpt, date: art.date, tags: art.tags }], null, 2);
     dl("entry.json.txt", "أضف هذا العنصر داخل مصفوفة articles/articles.json في الريبو:\n\n" + entry);
-    show("ok", "تم تنزيل الملفات. ارفع ملف الـ md داخل مجلد articles في الريبو، وأضف العنصر إلى articles/articles.json.");
+    show("ok", "تم تنزيل الملفين ✓ ابعتهما هنا لمساعدك (إنستنكت) وسينشر المقال على الموقع خلال دقائق.");
   });
 })();
