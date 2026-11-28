@@ -6,14 +6,13 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>لوحة المقالات | محمد محفوظ</title>
+<title>Admin</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
-<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 </head>
 <body>
 
@@ -26,7 +25,7 @@
         <path d="M10 33 H38" stroke="#c99a3c" stroke-width="2" stroke-linecap="round" opacity=".6"/>
         <path d="M13 37 H35" stroke="#c99a3c" stroke-width="2" stroke-linecap="round" opacity=".35"/>
       </svg>
-      <span class="brand-name">محمد محفوظ<small>لوحة نشر المقالات</small></span>
+      <span class="brand-name">محمد محفوظ</span>
     </a>
     <nav class="nav" id="nav">
       <a class="nav-link" href="index.html">الرئيسية</a>
@@ -37,96 +36,16 @@
 </header>
 
 <section class="section" style="padding-top:140px">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">لوحة التحكم</span>
-      <h1 class="section-title">مقالاتي</h1>
-      <p class="section-sub">اكتب مقالًا جديدًا أو اضغط «تحرير» على مقال موجود — ثم «نشر» فيظهر على الموقع خلال دقيقة.</p>
-    </div>
-
-    <div class="admin-note" id="a-token-ok" style="display:none">
-      النشر المباشر: <b>مفعّل ✓</b> — الرمز محفوظ في متصفحك فقط.
-      <a href="#" id="a-token-toggle" style="color:var(--accent,#c99a3c);text-decoration:underline">تغيير الرمز</a>
-    </div>
-    <div class="admin-note" id="a-token-setup">
-      <b>تفعيل النشر المباشر (مرة واحدة فقط):</b>
-      <ol style="margin:8px 18px 10px;line-height:2">
-        <li>افتح GitHub ← Settings ← Developer settings ← Personal access tokens ← <b>Fine-grained tokens</b> ← Generate new token.</li>
-        <li>الاسم: <span class="code-inline">mahfouz-geo-admin-publish</span> — واختر ريبو الموقع <span class="code-inline">mahfouz-geo</span> فقط، ومن صلاحيات Repository فعّل <span class="code-inline">Contents: Read and write</span>.</li>
-        <li>انسخ الرمز والصقه هنا — يُحفظ في متصفحك وحدك ولا يُرسل لأي جهة غير GitHub.</li>
-      </ol>
-      <div class="field" style="margin-bottom:0">
-        <label for="a-token">رمز وصول GitHub</label>
-        <input id="a-token" class="mono" type="password" placeholder="github_pat_...">
-      </div>
-    </div>
-
-    <div class="admin-note" id="a-list-box" style="display:none;padding:0">
-      <div id="a-list"></div>
-    </div>
-
-    <div class="admin-note" id="a-editing" style="display:none;border-color:var(--accent,#c99a3c)">
-      بتعدّل مقال: <b id="a-editing-title"></b> — الحفظ سيحدّث نفس المقال بنفس الرابط.
-      <a href="#" id="a-cancel-edit" style="color:var(--accent,#c99a3c);text-decoration:underline">إلغاء والعودة لمقال جديد</a>
-    </div>
-
-    <div class="admin-grid">
-      <div>
-        <div class="form-row">
-          <div class="field">
-            <label for="a-title">عنوان المقال <span class="req">*</span></label>
-            <input id="a-title" type="text" placeholder="مثال: أساسيات تقدير الاحتياطات">
-          </div>
-          <div class="field">
-            <label for="a-slug">الرابط (يُنشأ تلقائيًا، إنجليزي بدون مسافات)</label>
-            <input id="a-slug" class="mono" type="text" placeholder="reserve-estimation-basics">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="field">
-            <label for="a-date">التاريخ</label>
-            <input id="a-date" class="mono" type="date">
-          </div>
-          <div class="field">
-            <label for="a-tags">وسوم (افصل بفاصلة)</label>
-            <input id="a-tags" type="text" placeholder="فوسفات, تقدير احتياطات">
-          </div>
-        </div>
-        <div class="field">
-          <label for="a-excerpt">مقتطف قصير يظهر في القوائم <span class="req">*</span></label>
-          <input id="a-excerpt" type="text" placeholder="سطر أو سطران يلخصان المقال">
-        </div>
-        <div class="field">
-          <label for="a-body">نص المقال (Markdown)</label>
-          <div class="toolbar">
-            <button type="button" data-md="## عنوان فرعي">عنوان</button>
-            <button type="button" data-md="**نص عريض**">عريض</button>
-            <button type="button" data-md="- نقطة أولى&#10;- نقطة ثانية">قائمة</button>
-            <button type="button" data-md="> اقتباس مهم">اقتباس</button>
-            <button type="button" id="a-linkbtn">رابط</button>
-            <button type="button" id="a-imgurlbtn">صورة من رابط</button>
-            <button type="button" id="a-imgupbtn">رفع صورة</button>
-            <input type="file" id="a-imgfile" accept="image/*" style="display:none">
-          </div>
-          <textarea id="a-body" style="min-height:320px" placeholder="## المقدمة&#10;&#10;اكتب المقال هنا..."></textarea>
-        </div>
-        <div class="hero-actions" style="margin-bottom:0">
-          <button class="btn btn-accent" id="a-publish" type="button">نشر المقال</button>
-          <button class="btn btn-outline" id="a-download" type="button">تنزيل الملفات (بديل)</button>
-        </div>
-        <div class="form-status" id="a-status" role="status"></div>
-      </div>
-      <div class="admin-preview">
-        <span class="eyebrow">معاينة حية</span>
-        <h2 id="p-title" style="margin-bottom:8px">عنوان المقال يظهر هنا</h2>
-        <div class="article-content" id="p-body" style="color:var(--muted)"><p>ابدأ الكتابة لترى المعاينة هنا مباشرة.</p></div>
-      </div>
+  <div class="container" id="a-app">
+    <div id="a-gate" style="max-width:420px;margin:60px auto 0;text-align:center">
+      <label for="a-gate-key" style="display:block;font-weight:700;margin-bottom:12px">Please enter your admin key</label>
+      <input id="a-gate-key" class="mono" type="password" autocomplete="off" style="width:100%;direction:ltr;text-align:left;padding:12px 14px;border:1px solid #d9cdb4;border-radius:10px;background:#fff">
+      <div id="a-gate-msg" role="status" style="direction:ltr;min-height:22px;margin-top:10px;font-size:.9rem;color:#9a3b2e"></div>
     </div>
   </div>
 </section>
 
 <script src="assets/js/main.js"></script>
-<script src="assets/js/article-static.js"></script>
-<script src="assets/js/admin.js"></script>
+<script src="assets/js/admin-gate.js"></script>
 </body>
 </html>
