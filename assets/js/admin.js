@@ -129,6 +129,68 @@
     });
   });
 
+  function renderArticleMd(md) {
+    md = String(md || "").replace(/^\s*#\s+[^\n]+\n+/, "");
+    var html = window.marked ? window.marked.parse(md) : "<p>" + md.replace(/</g, "&lt;").replace(/\n/g, "<br>") + "</p>";
+    return window.DOMPurify ? window.DOMPurify.sanitize(html) : html;
+  }
+  function putRepoFile(path, message, contentB64) {
+    return api("/repos/" + OWNER + "/" + REPO + "/contents/" + path + "?ref=" + BRANCH).then(function (r) {
+      return r.json().then(function (j) { return j && j.sha ? j.sha : null; });
+    }).catch(function () { return null; }).then(function (sha) {
+      return api("/repos/" + OWNER + "/" + REPO + "/contents/" + path, {
+        method: "PUT",
+        body: JSON.stringify({ message: message, content: contentB64, branch: BRANCH, sha: sha || undefined })
+      });
+    });
+  }
+  function deleteRepoFile(path, message) {
+    return api("/repos/" + OWNER + "/" + REPO + "/contents/" + path + "?ref=" + BRANCH).then(function (r) {
+      return r.json().then(function (j) {
+        if (!j || !j.sha) return null;
+        return api("/repos/" + OWNER + "/" + REPO + "/contents/" + path, {
+          method: "DELETE",
+          body: JSON.stringify({ message: message, sha: j.sha, branch: BRANCH })
+        });
+      });
+    }).catch(function () { return null; });
+  }
+  function ogCardB64(art) {
+    return new Promise(function (resolve) {
+      var src = window.firstLocalImage ? firstLocalImage(art.md) : null;
+      if (!src) { resolve(null); return; }
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var c = document.createElement("canvas"); c.width = 1200; c.height = 630;
+          var x = c.getContext("2d");
+          x.fillStyle = "#f7f2e9"; x.fillRect(0, 0, 1200, 630);
+          var sc = Math.min(1120 / img.width, 460 / img.height, 1);
+          var w = img.width * sc, hgt = img.height * sc;
+          x.drawImage(img, (1200 - w) / 2, (555 - hgt) / 2, w, hgt);
+          x.fillStyle = "#0b1b22"; x.fillRect(0, 558, 1200, 72);
+          x.fillStyle = "#f7f2e9"; x.font = "bold 30px Tahoma, Arial"; x.direction = "rtl"; x.textAlign = "right";
+          x.fillText(String(art.title || "").slice(0, 42), 1160, 604);
+          x.fillStyle = "#c99a3c"; x.font = "20px Tahoma, Arial"; x.direction = "rtl"; x.textAlign = "left";
+          x.fillText("محمد محفوظ — جيولوجي تعدين", 40, 604);
+          resolve(c.toDataURL("image/png").split(",")[1] || null);
+        } catch (e) { resolve(null); }
+      };
+      img.onerror = function () { resolve(null); };
+      img.src = src;
+    });
+  }
+  function publishStaticPage(art) {
+    return ogCardB64(art).then(function (b64) {
+      art.ogImage = b64 ? ("assets/img/og-" + art.slug + ".png") : "assets/img/og-article.png";
+      var p1 = b64 ? putRepoFile("assets/img/og-" + art.slug + ".png", "بطاقة معاينة: " + art.slug, b64) : Promise.resolve();
+      return p1.then(function () {
+        var page = window.buildStaticArticlePage(art, renderArticleMd(art.md));
+        return putRepoFile(art.slug + ".html", "صفحة ثابتة: " + art.title, utf8b64(page));
+      });
+    });
+  }
+
   function utf8b64(str) {
     var bytes = new TextEncoder().encode(str);
     var bin = "";
@@ -207,7 +269,7 @@
       listCache.forEach(function (a, i) {
         html += "<div style='display:flex;align-items:center;gap:10px;padding:8px 13px;border-top:1px solid var(--bd,rgba(60,40,10,.18))'>"
           + "<span style='flex:1'>" + (a.title || a.slug) + " <small style='color:var(--muted)'>(" + (a.date || "") + ")</small></span>"
-          + "<a class='code-inline' href='article.html?slug=" + a.slug + "' target='_blank'>عرض</a>"
+          + "<a class='code-inline' href='" + a.slug + ".html' target='_blank'>عرض</a>"
           + "<button type='button' class='btn btn-outline' data-edit='" + i + "' style='padding:4px 14px;font-size:12px'>تحرير</button>"
           + "<button type='button' class='btn btn-outline' data-up='" + i + "' title='أعلى' style='padding:4px 10px;font-size:12px'>↑</button>"
           + "<button type='button' class='btn btn-outline' data-down='" + i + "' title='أسفل' style='padding:4px 10px;font-size:12px'>↓</button>"
@@ -289,6 +351,8 @@
       return saveIndex(list, idx.sha, "حذف مقال: " + (art.title || art.slug));
     }).then(function () {
       if (editingSlug === art.slug) resetToNew();
+      deleteRepoFile(art.slug + ".html", "حذف الصفحة الثابتة: " + art.slug);
+      deleteRepoFile("assets/img/og-" + art.slug + ".png", "حذف بطاقة المعاينة: " + art.slug);
       show("ok", "تم حذف المقال ✓");
       loadList();
     }).catch(function (err) { show("err", "فشل الحذف: " + err.message); });
@@ -355,7 +419,9 @@
         });
       });
     }).then(function () {
-      show("ok", (isEdit ? "تم حفظ التعديلات ✓" : "تم النشر ✓") + " — سيظهر على الموقع خلال دقيقة تقريبًا (مدة تحديث GitHub Pages). الرابط: <a class='code-inline' href='article.html?slug=" + art.slug + "' target='_blank'>article.html?slug=" + art.slug + "</a>");
+      return publishStaticPage(art);
+    }).then(function () {
+      show("ok", (isEdit ? "تم حفظ التعديلات ✓" : "تم النشر ✓") + " — سيظهر على الموقع خلال دقيقة تقريبًا (مدة تحديث GitHub Pages). الرابط: <a class='code-inline' href='" + art.slug + ".html' target='_blank'>" + art.slug + ".html</a>");
       loadList();
     }).catch(function (err) {
       show("err", "تعذّر النشر المباشر: " + (err && err.message ? String(err.message) : "خطأ غير متوقع") + ". نزّل الملفات وابعتها لمساعدك بدلًا من ذلك.");

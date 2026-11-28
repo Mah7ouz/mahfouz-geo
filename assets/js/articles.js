@@ -24,9 +24,9 @@
       '<div class="article-thumb">' + ICON + "</div>" +
       '<div class="article-body">' +
       '<div class="article-meta"><span>' + fmtDate(a.date) + "</span>" + tags + "</div>" +
-      "<h3><a href=\"article.html?slug=" + encodeURIComponent(a.slug) + '">' + esc(a.title) + "</a></h3>" +
+      "<h3><a href=\"" + encodeURIComponent(a.slug) + '.html">' + esc(a.title) + "</a></h3>" +
       "<p>" + esc(a.excerpt) + "</p>" +
-      '<a class="read-more" href="article.html?slug=' + encodeURIComponent(a.slug) + '">اقرأ المقال ' + ARROW + "</a>" +
+      '<a class="read-more" href="' + encodeURIComponent(a.slug) + '.html">اقرأ المقال ' + ARROW + "</a>" +
       "</div></div>";
   }
 
