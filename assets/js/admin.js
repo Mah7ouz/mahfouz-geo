@@ -67,8 +67,9 @@
   var DEFAULT_COVER = "assets/img/default-cover.jpg";
   var coverPath = "";      // saved cover path ("" = default)
   var pendingCover = null; // { b64, path, url } chosen but not uploaded yet
+  var coverCache = {};     // path -> data URL, so the preview works before Pages redeploys
   function showCover() {
-    var src = pendingCover ? pendingCover.url : (coverPath || DEFAULT_COVER);
+    var src = pendingCover ? pendingCover.url : ((coverCache[coverPath] || coverPath) || DEFAULT_COVER);
     $("a-cover-img").src = src;
     $("a-cover-badge").textContent = (pendingCover || coverPath) ? "صورة الغلاف المختارة" : "الصورة الافتراضية";
     var pc = $("p-cover");
@@ -483,7 +484,7 @@
     }).then(function () {
       return publishStaticPage(art);
     }).then(function () {
-      if (pendingCover) { coverPath = pendingCover.path; pendingCover = null; showCover(); }
+      if (pendingCover) { coverCache[pendingCover.path] = pendingCover.url; coverPath = pendingCover.path; pendingCover = null; showCover(); }
       show("ok", (isEdit ? "تم حفظ التعديلات ✓" : "تم النشر ✓") + " — سيظهر على الموقع خلال دقيقة تقريبًا (مدة تحديث GitHub Pages). الرابط: <a class='code-inline' href='" + art.slug + ".html' target='_blank'>" + art.slug + ".html</a>");
       loadList();
     }).catch(function (err) {
