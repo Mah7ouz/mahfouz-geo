@@ -59,6 +59,16 @@
           <input id="a-excerpt" type="text" placeholder="سطر أو سطران يلخصان المقال">
         </div>
         <div class="field">
+          <label>صورة الغلاف (فوق عنوان المقال في البطاقة وأعلى المقال)</label>
+          <div class="cover-box"><img id="a-cover-img" alt="" src="assets/img/default-cover.jpg"><span class="cover-badge" id="a-cover-badge">الصورة الافتراضية</span></div>
+          <div class="toolbar" style="margin-top:8px">
+            <button type="button" id="a-coverbtn">اختيار صورة غلاف</button>
+            <button type="button" id="a-coverreset">استخدام الافتراضية</button>
+            <input type="file" id="a-coverfile" accept="image/*" style="display:none">
+          </div>
+          <small style="color:var(--muted)">تُصغَّر الصورة تلقائيًا (عرض 1200px) وتُرفع عند الضغط على «نشر المقال».</small>
+        </div>
+        <div class="field">
           <label for="a-body">نص المقال (Markdown)</label>
           <div class="toolbar">
             <button type="button" data-md="## عنوان فرعي">عنوان</button>
@@ -80,6 +90,7 @@
       </div>
       <div class="admin-preview">
         <span class="eyebrow">معاينة حية</span>
+        <img id="p-cover" alt="" style="display:none;width:100%;border-radius:12px;margin-bottom:12px">
         <h2 id="p-title" style="margin-bottom:8px">عنوان المقال يظهر هنا</h2>
         <div class="article-content" id="p-body" style="color:var(--muted)"><p>ابدأ الكتابة لترى المعاينة هنا مباشرة.</p></div>
       </div>

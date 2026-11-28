@@ -156,7 +156,8 @@
     s = fill(s, "@@SLUG@@", encodeURIComponent(entry.slug));
     s = fill(s, "@@OGIMG@@", og);
     s = fill(s, "@@META@@", meta);
-    s = fill(s, "@@BODY@@", renderedHtml);
+    var cov = entry.cover ? '<figure class="article-cover"><img src="' + esc(entry.cover) + '" alt="' + title + '"></figure>' : "";
+    s = fill(s, "@@BODY@@", cov + renderedHtml);
     return s;
   };
 

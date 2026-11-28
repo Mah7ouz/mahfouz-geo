@@ -4,6 +4,7 @@
   "use strict";
 
   var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>';
+  var DEFAULT_COVER = "assets/img/default-cover.jpg";
   var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m6-7-7 7 7 7"/></svg>';
 
   function esc(s) {
@@ -21,7 +22,7 @@
   function card(a) {
     var tags = (a.tags || []).slice(0, 2).map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("");
     return '<div class="article-card reveal visible">' +
-      '<div class="article-thumb">' + ICON + "</div>" +
+      '<div class="article-thumb has-img"><img src="' + esc(a.cover || DEFAULT_COVER) + '" alt="" loading="lazy"></div>' +
       '<div class="article-body">' +
       '<div class="article-meta"><span>' + fmtDate(a.date) + "</span>" + tags + "</div>" +
       "<h3><a href=\"" + encodeURIComponent(a.slug) + '.html">' + esc(a.title) + "</a></h3>" +
@@ -101,6 +102,9 @@
               if (/^### /.test(p)) return "<h3>" + esc(p.slice(4)) + "</h3>";
               return "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>";
             }).join("");
+          }
+          if (meta && meta.cover) {
+            body.insertAdjacentHTML("afterbegin", '<figure class="article-cover"><img src="' + esc(meta.cover) + '" alt="' + esc(meta.title) + '"></figure>');
           }
         });
       }).catch(function () { fail("لم يتم العثور على هذا المقال."); });

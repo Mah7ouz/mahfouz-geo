@@ -63,6 +63,44 @@
   });
   slugEl.addEventListener("input", function () { slugEl.dataset.touched = "1"; });
 
+  // ---- cover image ----
+  var DEFAULT_COVER = "assets/img/default-cover.jpg";
+  var coverPath = "";      // saved cover path ("" = default)
+  var pendingCover = null; // { b64, path, url } chosen but not uploaded yet
+  function showCover() {
+    var src = pendingCover ? pendingCover.url : (coverPath || DEFAULT_COVER);
+    $("a-cover-img").src = src;
+    $("a-cover-badge").textContent = (pendingCover || coverPath) ? "صورة الغلاف المختارة" : "الصورة الافتراضية";
+    var pc = $("p-cover");
+    if (pendingCover || coverPath) { pc.src = src; pc.style.display = ""; } else { pc.removeAttribute("src"); pc.style.display = "none"; }
+  }
+  $("a-coverbtn").addEventListener("click", function () { $("a-coverfile").click(); });
+  $("a-coverreset").addEventListener("click", function () { pendingCover = null; coverPath = ""; showCover(); show("ok", "تم الرجوع للصورة الافتراضية — تُحفظ عند الضغط على نشر."); });
+  $("a-coverfile").addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    this.value = "";
+    if (!f) return;
+    if (f.size > 12 * 1024 * 1024) { show("err", "الصورة كبيرة جدًا (أكثر من 12 ميجابايت)."); return; }
+    var rd = new FileReader();
+    rd.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var sc = Math.min(1, 1200 / img.width), w = Math.round(img.width * sc), h = Math.round(img.height * sc);
+        var c = document.createElement("canvas"); c.width = w; c.height = h;
+        var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+        var url = c.toDataURL("image/jpeg", 0.85);
+        var safe = (f.name || "cover").replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "cover";
+        pendingCover = { b64: url.split(",")[1], path: "assets/img/cover-" + Date.now() + "-" + safe + ".jpg", url: url };
+        showCover();
+        show("ok", "تم اختيار صورة الغلاف — المعاينة بالأعلى، وتُرفع عند الضغط على نشر.");
+      };
+      img.onerror = function () { show("err", "تعذّر قراءة الصورة، جرّب صورة أخرى (JPG أو PNG)."); };
+      img.src = rd.result;
+    };
+    rd.onerror = function () { show("err", "تعذّر قراءة ملف الصورة."); };
+    rd.readAsDataURL(f);
+  });
+
   function renderPreview() {
     var md = bodyEl.value.trim();
     $("p-body").innerHTML = md
@@ -135,8 +173,8 @@
     return window.DOMPurify ? window.DOMPurify.sanitize(html) : html;
   }
   function putRepoFile(path, message, contentB64) {
-    return api("/repos/" + OWNER + "/" + REPO + "/contents/" + path + "?ref=" + BRANCH).then(function (r) {
-      return r.json().then(function (j) { return j && j.sha ? j.sha : null; });
+    return api("/repos/" + OWNER + "/" + REPO + "/contents/" + path + "?ref=" + BRANCH).then(function (j) {
+      return j && j.sha ? j.sha : null;
     }).catch(function () { return null; }).then(function (sha) {
       return api("/repos/" + OWNER + "/" + REPO + "/contents/" + path, {
         method: "PUT",
@@ -145,19 +183,17 @@
     });
   }
   function deleteRepoFile(path, message) {
-    return api("/repos/" + OWNER + "/" + REPO + "/contents/" + path + "?ref=" + BRANCH).then(function (r) {
-      return r.json().then(function (j) {
-        if (!j || !j.sha) return null;
-        return api("/repos/" + OWNER + "/" + REPO + "/contents/" + path, {
-          method: "DELETE",
-          body: JSON.stringify({ message: message, sha: j.sha, branch: BRANCH })
-        });
+    return api("/repos/" + OWNER + "/" + REPO + "/contents/" + path + "?ref=" + BRANCH).then(function (j) {
+      if (!j || !j.sha) return null;
+      return api("/repos/" + OWNER + "/" + REPO + "/contents/" + path, {
+        method: "DELETE",
+        body: JSON.stringify({ message: message, sha: j.sha, branch: BRANCH })
       });
     }).catch(function () { return null; });
   }
   function ogCardB64(art) {
     return new Promise(function (resolve) {
-      var src = window.firstLocalImage ? firstLocalImage(art.md) : null;
+      var src = art.cover || (window.firstLocalImage ? firstLocalImage(art.md) : null);
       if (!src) { resolve(null); return; }
       var img = new Image();
       img.onload = function () {
@@ -180,13 +216,28 @@
       img.src = src;
     });
   }
+  var SITE = "https://mah7ouz.github.io/mahfouz-geo/";
+  function syncSitemap(slug, add) {
+    var path = "sitemap.xml", loc = "<loc>" + SITE + slug + ".html</loc>";
+    return api("/repos/" + OWNER + "/" + REPO + "/contents/" + path + "?ref=" + BRANCH).then(function (j) {
+      if (!j || !j.content) return null;
+      var xml = b64utf8(j.content), has = xml.indexOf(loc) >= 0;
+      if (add === has) return null;
+      if (add) xml = xml.replace("</urlset>", "  <url>" + loc + "<lastmod>" + new Date().toISOString().slice(0, 10) + "</lastmod></url>\n</urlset>");
+      else xml = xml.split("\n").filter(function (l) { return l.indexOf(loc) < 0; }).join("\n");
+      return api("/repos/" + OWNER + "/" + REPO + "/contents/" + path, {
+        method: "PUT",
+        body: JSON.stringify({ message: (add ? "إضافة للـ sitemap: " : "حذف من الـ sitemap: ") + slug, content: utf8b64(xml), branch: BRANCH, sha: j.sha })
+      });
+    }).catch(function () { return null; });
+  }
   function publishStaticPage(art) {
     return ogCardB64(art).then(function (b64) {
       art.ogImage = b64 ? ("assets/img/og-" + art.slug + ".png") : "assets/img/og-article.png";
       var p1 = b64 ? putRepoFile("assets/img/og-" + art.slug + ".png", "بطاقة معاينة: " + art.slug, b64) : Promise.resolve();
       return p1.then(function () {
         var page = window.buildStaticArticlePage(art, renderArticleMd(art.md));
-        return putRepoFile(art.slug + ".html", "صفحة ثابتة: " + art.title, utf8b64(page));
+        return putRepoFile(art.slug + ".html", "صفحة ثابتة: " + art.title, utf8b64(page)).then(function () { return syncSitemap(art.slug, true); });
       });
     });
   }
@@ -212,7 +263,8 @@
     return {
       slug: slug, title: title, excerpt: excerpt, tags: tags,
       date: dateEl.value || new Date().toISOString().slice(0, 10),
-      md: "# " + title + "\n\n" + body + "\n"
+      md: "# " + title + "\n\n" + body + "\n",
+      cover: pendingCover ? pendingCover.path : coverPath
     };
   }
 
@@ -222,6 +274,7 @@
     slugEl.disabled = false;
     delete slugEl.dataset.touched;
     titleEl.value = ""; slugEl.value = ""; excerptEl.value = ""; tagsEl.value = ""; bodyEl.value = "";
+    pendingCover = null; coverPath = ""; showCover();
     dateEl.value = new Date().toISOString().slice(0, 10);
     $("a-editing").style.display = "none";
     $("a-publish").textContent = "نشر المقال";
@@ -245,6 +298,7 @@
       dateEl.value = art.date || dateEl.value;
       tagsEl.value = (art.tags || []).join("، ");
       excerptEl.value = art.excerpt || "";
+      pendingCover = null; coverPath = art.cover || ""; showCover();
       bodyEl.value = body.trim();
       $("a-editing-title").textContent = art.title || art.slug;
       $("a-editing").style.display = "";
@@ -351,8 +405,10 @@
       return saveIndex(list, idx.sha, "حذف مقال: " + (art.title || art.slug));
     }).then(function () {
       if (editingSlug === art.slug) resetToNew();
-      deleteRepoFile(art.slug + ".html", "حذف الصفحة الثابتة: " + art.slug);
-      deleteRepoFile("assets/img/og-" + art.slug + ".png", "حذف بطاقة المعاينة: " + art.slug);
+      return deleteRepoFile(art.slug + ".html", "حذف الصفحة الثابتة: " + art.slug)
+        .then(function () { return deleteRepoFile("assets/img/og-" + art.slug + ".png", "حذف بطاقة المعاينة: " + art.slug); })
+        .then(function () { return syncSitemap(art.slug, false); });
+    }).then(function () {
       show("ok", "تم حذف المقال ✓");
       loadList();
     }).catch(function (err) { show("err", "فشل الحذف: " + err.message); });
@@ -385,13 +441,19 @@
     var indexPath = "articles/articles.json";
     var mdPath = "articles/" + art.slug + ".md";
 
-    api(base + "/" + indexPath + ref).then(function (idxFile) {
+    var coverUp = pendingCover
+      ? putRepoFile(pendingCover.path, "صورة غلاف: " + art.title, pendingCover.b64)
+      : Promise.resolve();
+    coverUp.then(function () {
+      return api(base + "/" + indexPath + ref);
+    }).then(function (idxFile) {
       var list = [], idxSha = null;
       if (idxFile && idxFile.content) {
         idxSha = idxFile.sha;
         try { list = JSON.parse(b64utf8(idxFile.content)); } catch (e) { list = []; }
       }
       var entry = { slug: art.slug, title: art.title, excerpt: art.excerpt, date: art.date, tags: art.tags };
+      if (art.cover) entry.cover = art.cover;
       var pos = -1;
       for (var i = 0; i < list.length; i++) if (list[i].slug === art.slug) { pos = i; break; }
       if (pos >= 0) list[pos] = entry; else list.unshift(entry);
@@ -421,6 +483,7 @@
     }).then(function () {
       return publishStaticPage(art);
     }).then(function () {
+      if (pendingCover) { coverPath = pendingCover.path; pendingCover = null; showCover(); }
       show("ok", (isEdit ? "تم حفظ التعديلات ✓" : "تم النشر ✓") + " — سيظهر على الموقع خلال دقيقة تقريبًا (مدة تحديث GitHub Pages). الرابط: <a class='code-inline' href='" + art.slug + ".html' target='_blank'>" + art.slug + ".html</a>");
       loadList();
     }).catch(function (err) {
