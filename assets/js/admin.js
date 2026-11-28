@@ -1,7 +1,7 @@
 /* Article publishing panel.
    Publishes to the GitHub repo via the Contents API using a token the owner
-   pastes once (stored in localStorage only). Falls back to downloading the
-   article files for manual upload. */
+   pastes once (stored in localStorage only). Lists existing articles from the
+   live site for editing. Falls back to downloading the article files. */
 (function () {
   "use strict";
 
@@ -16,10 +16,29 @@
       bodyEl = $("a-body"), statusEl = $("a-status");
   if (!tokenEl) return;
 
+  var editingSlug = null;
+  var listCache = [];
+
+  // ---- token setup ----
+  function refreshTokenUI() {
+    var has = !!tokenEl.value.trim();
+    $("a-token-ok").style.display = has ? "" : "none";
+    $("a-token-setup").style.display = has ? "none" : "";
+  }
   tokenEl.value = localStorage.getItem("gh_token") || "";
   tokenEl.addEventListener("change", function () {
     localStorage.setItem("gh_token", tokenEl.value.trim());
+    refreshTokenUI();
   });
+  tokenEl.addEventListener("input", function () {
+    localStorage.setItem("gh_token", tokenEl.value.trim());
+  });
+  $("a-token-toggle").addEventListener("click", function (e) {
+    e.preventDefault();
+    $("a-token-setup").style.display = "";
+  });
+  refreshTokenUI();
+
   dateEl.value = new Date().toISOString().slice(0, 10);
 
   function show(cls, msg) {
@@ -68,6 +87,12 @@
     bytes.forEach(function (b) { bin += String.fromCharCode(b); });
     return btoa(bin);
   }
+  function b64utf8(b64) {
+    var bin = atob(b64.replace(/\n/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
 
   function collect() {
     var title = titleEl.value.trim(), excerpt = excerptEl.value.trim(), body = bodyEl.value.trim();
@@ -81,6 +106,73 @@
     };
   }
 
+  // ---- existing articles list + edit ----
+  function resetToNew() {
+    editingSlug = null;
+    slugEl.disabled = false;
+    delete slugEl.dataset.touched;
+    titleEl.value = ""; slugEl.value = ""; excerptEl.value = ""; tagsEl.value = ""; bodyEl.value = "";
+    dateEl.value = new Date().toISOString().slice(0, 10);
+    $("a-editing").style.display = "none";
+    $("a-publish").textContent = "نشر المقال";
+    $("p-title").textContent = "عنوان المقال يظهر هنا";
+    renderPreview();
+  }
+  $("a-cancel-edit").addEventListener("click", function (e) { e.preventDefault(); resetToNew(); show("ok", "رجعت لوضع مقال جديد."); });
+
+  function editArticle(art) {
+    show("ok", "جاري تحميل المقال للتحرير...");
+    fetch("articles/" + art.slug + ".md", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("تعذر تحميل نص المقال");
+      return r.text();
+    }).then(function (md) {
+      var body = md.replace(/^\s*#\s+[^\n]*\n+/, "");
+      editingSlug = art.slug;
+      titleEl.value = art.title || "";
+      slugEl.value = art.slug;
+      slugEl.disabled = true;
+      slugEl.dataset.touched = "1";
+      dateEl.value = art.date || dateEl.value;
+      tagsEl.value = (art.tags || []).join("، ");
+      excerptEl.value = art.excerpt || "";
+      bodyEl.value = body.trim();
+      $("a-editing-title").textContent = art.title || art.slug;
+      $("a-editing").style.display = "";
+      $("a-publish").textContent = "حفظ التعديلات";
+      $("p-title").textContent = titleEl.value;
+      renderPreview();
+      show("ok", "المقال جاهز للتحرير — عدّل ثم اضغط «حفظ التعديلات».");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }).catch(function (err) {
+      show("err", (err && err.message) || "تعذر تحميل المقال.");
+    });
+  }
+
+  function loadList() {
+    fetch("articles/articles.json", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("x");
+      return r.json();
+    }).then(function (list) {
+      listCache = list || [];
+      if (!listCache.length) return;
+      var html = "<b style='display:block;padding:10px 13px 4px'>مقالات منشورة (" + listCache.length + "):</b>";
+      listCache.forEach(function (a, i) {
+        html += "<div style='display:flex;align-items:center;gap:10px;padding:8px 13px;border-top:1px solid var(--bd,rgba(60,40,10,.18))'>"
+          + "<span style='flex:1'>" + (a.title || a.slug) + " <small style='color:var(--muted)'>(" + (a.date || "") + ")</small></span>"
+          + "<a class='code-inline' href='article.html?slug=" + a.slug + "' target='_blank'>عرض</a>"
+          + "<button type='button' class='btn btn-outline' data-edit='" + i + "' style='padding:4px 14px;font-size:12px'>تحرير</button>"
+          + "</div>";
+      });
+      $("a-list").innerHTML = html;
+      $("a-list-box").style.display = "";
+      document.querySelectorAll("[data-edit]").forEach(function (b) {
+        b.addEventListener("click", function () { editArticle(listCache[+b.getAttribute("data-edit")]); });
+      });
+    }).catch(function () { /* list stays hidden */ });
+  }
+  loadList();
+
+  // ---- GitHub API ----
   function api(path, opts) {
     opts = opts || {};
     opts.headers = {
@@ -97,9 +189,10 @@
 
   $("a-publish").addEventListener("click", function () {
     var art = collect(); if (!art) return;
-    if (!tokenEl.value.trim()) { show("err", "النشر المباشر غير مفعّل بعد. نزّل الملفات وابعتها لمساعدك، أو فعّل النشر المباشر من قسم «متقدم» أعلى الأزرار."); return; }
+    if (!tokenEl.value.trim()) { show("err", "النشر المباشر غير مفعّل بعد — فعّله من قسم التفعيل بالأعلى (مرة واحدة)، أو نزّل الملفات وابعتها لمساعدك."); return; }
     localStorage.setItem("gh_token", tokenEl.value.trim());
-    show("ok", "جاري النشر...");
+    var isEdit = !!editingSlug;
+    show("ok", isEdit ? "جاري حفظ التعديلات..." : "جاري النشر...");
 
     var base = "/repos/" + OWNER + "/" + REPO + "/contents";
     var ref = "?ref=" + BRANCH;
@@ -110,16 +203,18 @@
       var list = [], idxSha = null;
       if (idxFile && idxFile.content) {
         idxSha = idxFile.sha;
-        try { list = JSON.parse(decodeURIComponent(escape(atob(idxFile.content.replace(/\n/g, ""))))); } catch (e) { list = []; }
+        try { list = JSON.parse(b64utf8(idxFile.content)); } catch (e) { list = []; }
       }
-      list = list.filter(function (a) { return a.slug !== art.slug; });
-      list.unshift({ slug: art.slug, title: art.title, excerpt: art.excerpt, date: art.date, tags: art.tags });
+      var entry = { slug: art.slug, title: art.title, excerpt: art.excerpt, date: art.date, tags: art.tags };
+      var pos = -1;
+      for (var i = 0; i < list.length; i++) if (list[i].slug === art.slug) { pos = i; break; }
+      if (pos >= 0) list[pos] = entry; else list.unshift(entry);
 
       return api(base + "/" + mdPath + ref).then(function (mdFile) {
         var putMd = api(base + "/" + mdPath, {
           method: "PUT",
           body: JSON.stringify({
-            message: "مقال جديد: " + art.title,
+            message: (isEdit ? "تعديل مقال: " : "مقال جديد: ") + art.title,
             content: utf8b64(art.md),
             branch: BRANCH,
             sha: mdFile ? mdFile.sha : undefined
@@ -129,7 +224,7 @@
           return api(base + "/" + indexPath, {
             method: "PUT",
             body: JSON.stringify({
-              message: "تحديث فهرس المقالات: " + art.title,
+              message: (isEdit ? "تحديث مقال: " : "تحديث فهرس المقالات: ") + art.title,
               content: utf8b64(JSON.stringify(list, null, 2) + "\n"),
               branch: BRANCH,
               sha: idxSha || undefined
@@ -138,7 +233,8 @@
         });
       });
     }).then(function () {
-      show("ok", "تم النشر ✓ — سيظهر المقال على الموقع خلال دقيقة تقريبًا (مدة تحديث GitHub Pages). الرابط: <a class='code-inline' href='article.html?slug=" + art.slug + "' target='_blank'>article.html?slug=" + art.slug + "</a>");
+      show("ok", (isEdit ? "تم حفظ التعديلات ✓" : "تم النشر ✓") + " — سيظهر على الموقع خلال دقيقة تقريبًا (مدة تحديث GitHub Pages). الرابط: <a class='code-inline' href='article.html?slug=" + art.slug + "' target='_blank'>article.html?slug=" + art.slug + "</a>");
+      loadList();
     }).catch(function (err) {
       show("err", "تعذّر النشر المباشر: " + (err && err.message ? String(err.message) : "خطأ غير متوقع") + ". نزّل الملفات وابعتها لمساعدك بدلًا من ذلك.");
     });
