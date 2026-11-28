@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" direction="rtl" font-family="Segoe UI, Tahoma, Arial, sans-serif">
+<rect width="640" height="360" fill="#f5efe3"/>
+<text x="320.0" y="30" text-anchor="middle" font-size="17" font-weight="bold" fill="#2c2418">دائرة الكسر والفرز المبسطة</text>
+<rect x="480" y="60" width="130" height="60" rx="8" fill="#cdbd9a" stroke="#8a7a5c"/>
+<text x="545.0" y="88.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c2418" >صندوق الخام</text>
+<text x="545.0" y="106.0" text-anchor="middle" font-size="11" fill="#2c2418" >Raw ore bin</text>
+<rect x="325" y="60" width="130" height="60" rx="8" fill="#b3a67f" stroke="#8a7a5c"/>
+<text x="390.0" y="88.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c2418" >مغذٍّ هزّاز</text>
+<text x="390.0" y="106.0" text-anchor="middle" font-size="11" fill="#2c2418" >Vibrating feeder</text>
+<rect x="170" y="60" width="130" height="60" rx="8" fill="#8fa67c" stroke="#8a7a5c"/>
+<text x="235.0" y="88.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c2418" >كسّارة فكّية</text>
+<text x="235.0" y="106.0" text-anchor="middle" font-size="11" fill="#2c2418" >Jaw crusher</text>
+<rect x="30" y="60" width="120" height="60" rx="8" fill="#8fa67c" stroke="#8a7a5c"/>
+<text x="90.0" y="88.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c2418" >كسّارة مخروطية</text>
+<text x="90.0" y="106.0" text-anchor="middle" font-size="11" fill="#2c2418" >Cone crusher</text>
+<line x1="478" y1="90" x2="458" y2="90" stroke="#8a7a5c" stroke-width="2"/>
+<polygon points="458.0,90.0 467.2,86.1 467.2,93.9" fill="#8a7a5c"/>
+<line x1="323" y1="90" x2="303" y2="90" stroke="#8a7a5c" stroke-width="2"/>
+<polygon points="303.0,90.0 312.2,86.1 312.2,93.9" fill="#8a7a5c"/>
+<line x1="168" y1="90" x2="153" y2="90" stroke="#8a7a5c" stroke-width="2"/>
+<polygon points="153.0,90.0 162.2,86.1 162.2,93.9" fill="#8a7a5c"/>
+<rect x="30" y="170" width="120" height="60" rx="8" fill="#b3a67f" stroke="#8a7a5c"/>
+<text x="90.0" y="198.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c2418" >مناخل هزّازة</text>
+<text x="90.0" y="216.0" text-anchor="middle" font-size="11" fill="#2c2418" >Vibrating screens</text>
+<line x1="90" y1="122" x2="90" y2="168" stroke="#8a7a5c" stroke-width="2"/>
+<polygon points="90.0,168.0 86.1,158.8 93.9,158.8" fill="#8a7a5c"/>
+<path d="M 150 200 L 230 200" stroke="#8a7a5c" stroke-width="2" fill="none"/><rect x="250" y="170" width="110" height="60" rx="8" fill="#a9bfa0" stroke="#8a7a5c"/>
+<text x="305.0" y="198.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c2418" >منتج ناعم</text>
+<text x="305.0" y="216.0" text-anchor="middle" font-size="11" fill="#2c2418" >Fine product</text>
+<rect x="380" y="170" width="110" height="60" rx="8" fill="#a9bfa0" stroke="#8a7a5c"/>
+<text x="435.0" y="198.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c2418" >منتج متوسط</text>
+<text x="435.0" y="216.0" text-anchor="middle" font-size="11" fill="#2c2418" >Mid product</text>
+<rect x="510" y="170" width="100" height="60" rx="8" fill="#d4a591" stroke="#8a7a5c"/>
+<text x="560.0" y="198.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c2418" >حجم زائد</text>
+<text x="560.0" y="216.0" text-anchor="middle" font-size="11" fill="#2c2418" >Oversize</text>
+<line x1="152" y1="200" x2="248" y2="200" stroke="#8a7a5c" stroke-width="2"/>
+<polygon points="248.0,200.0 238.8,203.9 238.8,196.1" fill="#8a7a5c"/>
+<path d="M 560 232 L 560 268 L 12 268 L 12 90 L 20 90" stroke="#a8422f" stroke-width="2" fill="none" stroke-dasharray="5 4"/><line x1="14" y1="90" x2="29" y2="90" stroke="#a8422f" stroke-width="2"/>
+<polygon points="29.0,90.0 19.8,93.9 19.8,86.1" fill="#a8422f"/>
+<text x="325" y="288" text-anchor="middle" font-size="12" fill="#a8422f" >الحجم الزائد يعود للكسر مرة أخرى</text>
+<rect x="40" y="305" width="560" height="34" rx="8" fill="#ece3cf" stroke="#8a7a5c"/>
+<text x="320" y="327" text-anchor="middle" font-size="13" font-weight="bold" fill="#3d6b4f" >أغلب الشركات في مصر تكتفي بالكسر والفرز دون تركيز كيميائي</text>
+</svg>

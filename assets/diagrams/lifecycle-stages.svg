@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" direction="rtl" font-family="Segoe UI, Tahoma, Arial, sans-serif">
+<rect width="640" height="330" fill="#f5efe3"/>
+<text x="320.0" y="30" text-anchor="middle" font-size="17" font-weight="bold" fill="#2c2418">دورة حياة مشروع التعدين</text>
+<rect x="478" y="70" width="138" height="150" rx="8" fill="#cdbd9a" stroke="#8a7a5c"/>
+<circle cx="547" cy="96" r="14" fill="#2c2418"/><text x="547" y="101" text-anchor="middle" font-size="14" font-weight="bold" fill="#f5efe3" >1</text>
+<text x="547" y="138" text-anchor="middle" font-size="17" font-weight="bold" fill="#2c2418" >الاستكشاف</text>
+<text x="547" y="158" text-anchor="middle" font-size="13" fill="#2c2418" >Exploration</text>
+<text x="547" y="194" text-anchor="middle" font-size="12" fill="#2c2418" >البحث والعينات والحفر</text>
+<line x1="474" y1="145" x2="460" y2="145" stroke="#8a7a5c" stroke-width="2"/>
+<polygon points="460.0,145.0 469.2,141.1 469.2,148.9" fill="#8a7a5c"/>
+<rect x="320" y="70" width="138" height="150" rx="8" fill="#b3a67f" stroke="#8a7a5c"/>
+<circle cx="389" cy="96" r="14" fill="#2c2418"/><text x="389" y="101" text-anchor="middle" font-size="14" font-weight="bold" fill="#f5efe3" >2</text>
+<text x="389" y="138" text-anchor="middle" font-size="17" font-weight="bold" fill="#2c2418" >التطوير</text>
+<text x="389" y="158" text-anchor="middle" font-size="13" fill="#2c2418" >Development</text>
+<text x="389" y="194" text-anchor="middle" font-size="12" fill="#2c2418" >الجدوى والتخطيط والبناء</text>
+<line x1="316" y1="145" x2="302" y2="145" stroke="#8a7a5c" stroke-width="2"/>
+<polygon points="302.0,145.0 311.2,141.1 311.2,148.9" fill="#8a7a5c"/>
+<rect x="162" y="70" width="138" height="150" rx="8" fill="#8fa67c" stroke="#8a7a5c"/>
+<circle cx="231" cy="96" r="14" fill="#2c2418"/><text x="231" y="101" text-anchor="middle" font-size="14" font-weight="bold" fill="#f5efe3" >3</text>
+<text x="231" y="138" text-anchor="middle" font-size="17" font-weight="bold" fill="#2c2418" >الاستخراج</text>
+<text x="231" y="158" text-anchor="middle" font-size="13" fill="#2c2418" >Extraction</text>
+<text x="231" y="194" text-anchor="middle" font-size="12" fill="#2c2418" >التعدين والإنتاج</text>
+<line x1="158" y1="145" x2="144" y2="145" stroke="#8a7a5c" stroke-width="2"/>
+<polygon points="144.0,145.0 153.2,141.1 153.2,148.9" fill="#8a7a5c"/>
+<rect x="4" y="70" width="138" height="150" rx="8" fill="#a9bfa0" stroke="#8a7a5c"/>
+<circle cx="73" cy="96" r="14" fill="#2c2418"/><text x="73" y="101" text-anchor="middle" font-size="14" font-weight="bold" fill="#f5efe3" >4</text>
+<text x="73" y="138" text-anchor="middle" font-size="17" font-weight="bold" fill="#2c2418" >الإغلاق</text>
+<text x="73" y="158" text-anchor="middle" font-size="13" fill="#2c2418" >Closure</text>
+<text x="73" y="194" text-anchor="middle" font-size="12" fill="#2c2418" >إعادة تأهيل الموقع</text>
+<rect x="40" y="250" width="560" height="48" rx="8" fill="#ece3cf" stroke="#8a7a5c"/>
+<text x="320" y="272" text-anchor="middle" font-size="15" font-weight="bold" fill="#3d6b4f" >الجيولوجي حاضر في المراحل الأربع</text>
+<text x="320" y="291" text-anchor="middle" font-size="12" fill="#8a7a5c" >من أول عينة سطحية حتى متابعة جودة الخام اليومية</text>
+</svg>

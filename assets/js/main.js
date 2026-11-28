@@ -126,3 +126,71 @@
     });
   }
 })();
+
+/* Tap-to-enlarge for images inside articles. */
+(function () {
+  var wrap = null, imgEl = null, lastFocus = null;
+  function build() {
+    wrap = document.createElement("div");
+    wrap.className = "lb";
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.setAttribute("aria-label", "عرض الصورة مكبّرة");
+    wrap.hidden = true;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "lb-close";
+    btn.setAttribute("aria-label", "إغلاق");
+    btn.textContent = "×";
+    imgEl = document.createElement("img");
+    imgEl.className = "lb-img";
+    imgEl.alt = "";
+    var cap = document.createElement("div");
+    cap.className = "lb-cap";
+    wrap.appendChild(btn);
+    wrap.appendChild(imgEl);
+    wrap.appendChild(cap);
+    wrap.addEventListener("click", function (e) {
+      if (e.target !== imgEl) close();
+    });
+    imgEl.addEventListener("click", close);
+    document.body.appendChild(wrap);
+  }
+  function open(src, alt) {
+    if (!wrap) build();
+    lastFocus = document.activeElement;
+    imgEl.src = src;
+    imgEl.alt = alt || "";
+    wrap.querySelector(".lb-cap").textContent = alt || "";
+    wrap.hidden = false;
+    document.documentElement.classList.add("lb-open");
+    wrap.querySelector(".lb-close").focus();
+  }
+  function close() {
+    if (!wrap || wrap.hidden) return;
+    wrap.hidden = true;
+    imgEl.removeAttribute("src");
+    document.documentElement.classList.remove("lb-open");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== "IMG" || !t.closest || !t.closest("#article-body")) return;
+    if (t.closest("a")) return;
+    e.preventDefault();
+    open(t.currentSrc || t.src, t.getAttribute("alt"));
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") close();
+  });
+  // Mark article images as zoomable (cursor + a11y) once they exist.
+  function mark() {
+    var b = document.getElementById("article-body");
+    if (!b) return;
+    var imgs = b.querySelectorAll("img");
+    for (var i = 0; i < imgs.length; i++) imgs[i].classList.add("zoomable");
+  }
+  mark();
+  var host = document.getElementById("article-body");
+  if (host && window.MutationObserver) new MutationObserver(mark).observe(host, { childList: true, subtree: true });
+})();
