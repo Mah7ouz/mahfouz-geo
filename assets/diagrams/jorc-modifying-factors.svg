@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="330" viewBox="0 0 680 330" font-family="Tahoma, Arial, sans-serif" direction="rtl">
+  <rect width="680" height="330" fill="#f7f2e9" rx="14"/>
+  <text x="340" y="34" text-anchor="middle" font-size="17" font-weight="bold" fill="#2e2a25">من المورد إلى الاحتياطي — العوامل المعدِّلة (Modifying Factors)</text>
+  <rect x="470" y="120" width="180" height="96" rx="12" fill="#8a6a4f" stroke="#5a4a3d" stroke-width="2"/>
+  <text x="560" y="158" text-anchor="middle" font-size="16" font-weight="bold" fill="#f7f2e9">مورد معدني</text>
+  <text x="560" y="180" text-anchor="middle" font-size="12" fill="#efe6d8">Mineral Resource</text>
+  <text x="560" y="200" text-anchor="middle" font-size="12" fill="#efe6d8">رقم جيولوجي</text>
+  <rect x="30" y="120" width="180" height="96" rx="12" fill="#a8573f" stroke="#7d3f2c" stroke-width="2"/>
+  <text x="120" y="158" text-anchor="middle" font-size="16" font-weight="bold" fill="#f7f2e9">احتياطي خام</text>
+  <text x="120" y="180" text-anchor="middle" font-size="12" fill="#f7e8df">Ore Reserve</text>
+  <text x="120" y="200" text-anchor="middle" font-size="12" fill="#f7e8df">رقم اقتصادي</text>
+  <rect x="240" y="66" width="200" height="204" rx="12" fill="#efe6d8" stroke="#5a4a3d" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text x="340" y="92" text-anchor="middle" font-size="13" font-weight="bold" fill="#5a4a3d">العوامل المعدِّلة</text>
+  <g font-size="12.5" fill="#2e2a25">
+    <rect x="252" y="104" width="176" height="26" rx="13" fill="#fff" stroke="#c9b99c"/><text x="340" y="121" text-anchor="middle">التعدين والتصميم</text>
+    <rect x="252" y="136" width="176" height="26" rx="13" fill="#fff" stroke="#c9b99c"/><text x="340" y="153" text-anchor="middle">المعالجة والاستخلاص</text>
+    <rect x="252" y="168" width="176" height="26" rx="13" fill="#fff" stroke="#c9b99c"/><text x="340" y="185" text-anchor="middle">البنية التحتية والتسويق</text>
+    <rect x="252" y="200" width="176" height="26" rx="13" fill="#fff" stroke="#c9b99c"/><text x="340" y="217" text-anchor="middle">الاقتصاد والتكاليف</text>
+    <rect x="252" y="232" width="176" height="26" rx="13" fill="#fff" stroke="#c9b99c"/><text x="340" y="249" text-anchor="middle">القانوني والبيئي والحكومي</text>
+  </g>
+  <g stroke="#5a4a3d" stroke-width="2.4" fill="#5a4a3d">
+    <line x1="466" y1="168" x2="448" y2="168"/><polygon points="448,168 458,163 458,173"/>
+    <line x1="236" y1="168" x2="218" y2="168"/><polygon points="218,168 228,163 228,173"/>
+  </g>
+  <text x="340" y="298" text-anchor="middle" font-size="12.5" fill="#5a4a3d">التحويل يتم فقط عبر دراسة ما قبل الجدوى أو دراسة الجدوى</text>
+  <text x="340" y="318" text-anchor="middle" font-size="10.5" fill="#8a7f6d">مخطط توضيحي مبسط وفق كود JORC 2012</text>
+</svg>

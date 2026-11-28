@@ -71,6 +71,54 @@
   }
   bodyEl.addEventListener("input", renderPreview);
 
+  function insertAtCursor(ins) {
+    var start = bodyEl.selectionStart || bodyEl.value.length;
+    bodyEl.value = bodyEl.value.slice(0, start) + (start && bodyEl.value[start - 1] !== "\n" ? "\n\n" : "") + ins + "\n" + bodyEl.value.slice(start);
+    bodyEl.focus();
+    renderPreview();
+  }
+  $("a-linkbtn").addEventListener("click", function () {
+    var url = prompt("رابط الصفحة (URL):", "https://");
+    if (!url || url === "https://") return;
+    var sel = bodyEl.value.substring(bodyEl.selectionStart, bodyEl.selectionEnd);
+    var text = prompt("نص الرابط الذي سيظهر في المقال:", sel || "");
+    if (text === null) return;
+    insertAtCursor("[" + (text || url) + "](" + url + ")");
+  });
+  $("a-imgurlbtn").addEventListener("click", function () {
+    var url = prompt("رابط الصورة (URL):", "https://");
+    if (!url || url === "https://") return;
+    var alt = prompt("وصف الصورة (يظهر لقارئي الشاشة وإذا تعذر تحميلها):", "");
+    if (alt === null) return;
+    insertAtCursor("![" + alt + "](" + url + ")");
+  });
+  $("a-imgupbtn").addEventListener("click", function () {
+    if (needToken()) return;
+    $("a-imgfile").click();
+  });
+  $("a-imgfile").addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    this.value = "";
+    if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { show("err", "الصورة أكبر من 5 ميجابايت — صغّرها ثم أعد المحاولة."); return; }
+    var safe = (f.name || "image.png").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "image.png";
+    var path = "assets/img/" + Date.now() + "-" + safe;
+    show("ok", "جاري رفع الصورة...");
+    var rd = new FileReader();
+    rd.onload = function () {
+      var b64 = String(rd.result).split(",")[1] || "";
+      api("/repos/" + OWNER + "/" + REPO + "/contents/" + path, {
+        method: "PUT",
+        body: JSON.stringify({ message: "صورة جديدة: " + safe, content: b64, branch: BRANCH })
+      }).then(function () {
+        insertAtCursor("![" + safe.replace(/\.[^.]+$/, "") + "](" + path + ")");
+        show("ok", "تم رفع الصورة ✓ وستُنشر مع الموقع خلال دقيقة تقريبًا.");
+      }).catch(function (err) { show("err", "فشل رفع الصورة: " + err.message); });
+    };
+    rd.onerror = function () { show("err", "تعذّر قراءة ملف الصورة."); };
+    rd.readAsDataURL(f);
+  });
+
   document.querySelectorAll(".toolbar [data-md]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var ins = btn.getAttribute("data-md");
@@ -161,6 +209,9 @@
           + "<span style='flex:1'>" + (a.title || a.slug) + " <small style='color:var(--muted)'>(" + (a.date || "") + ")</small></span>"
           + "<a class='code-inline' href='article.html?slug=" + a.slug + "' target='_blank'>عرض</a>"
           + "<button type='button' class='btn btn-outline' data-edit='" + i + "' style='padding:4px 14px;font-size:12px'>تحرير</button>"
+          + "<button type='button' class='btn btn-outline' data-up='" + i + "' title='أعلى' style='padding:4px 10px;font-size:12px'>↑</button>"
+          + "<button type='button' class='btn btn-outline' data-down='" + i + "' title='أسفل' style='padding:4px 10px;font-size:12px'>↓</button>"
+          + "<button type='button' class='btn btn-outline' data-del='" + i + "' style='padding:4px 12px;font-size:12px;color:#a33'>حذف</button>"
           + "</div>";
       });
       $("a-list").innerHTML = html;
@@ -168,9 +219,80 @@
       document.querySelectorAll("[data-edit]").forEach(function (b) {
         b.addEventListener("click", function () { editArticle(listCache[+b.getAttribute("data-edit")]); });
       });
+      document.querySelectorAll("[data-up]").forEach(function (b) {
+        b.addEventListener("click", function () { moveArticle(+b.getAttribute("data-up"), -1); });
+      });
+      document.querySelectorAll("[data-down]").forEach(function (b) {
+        b.addEventListener("click", function () { moveArticle(+b.getAttribute("data-down"), 1); });
+      });
+      document.querySelectorAll("[data-del]").forEach(function (b) {
+        b.addEventListener("click", function () { deleteArticle(listCache[+b.getAttribute("data-del")]); });
+      });
     }).catch(function () { /* list stays hidden */ });
   }
   loadList();
+
+  function needToken() {
+    if (tokenEl.value.trim()) return false;
+    show("err", "النشر المباشر غير مفعّل بعد — فعّله من قسم التفعيل بالأعلى (مرة واحدة).");
+    return true;
+  }
+  function fetchIndex() {
+    return api("/repos/" + OWNER + "/" + REPO + "/contents/articles/articles.json?ref=" + BRANCH).then(function (idxFile) {
+      var list = [], sha = null;
+      if (idxFile && idxFile.content) {
+        sha = idxFile.sha;
+        try { list = JSON.parse(b64utf8(idxFile.content)); } catch (e) { list = []; }
+      }
+      return { list: list, sha: sha };
+    });
+  }
+  function saveIndex(list, sha, msg) {
+    return api("/repos/" + OWNER + "/" + REPO + "/contents/articles/articles.json", {
+      method: "PUT",
+      body: JSON.stringify({ message: msg, content: utf8b64(JSON.stringify(list, null, 2)), branch: BRANCH, sha: sha })
+    });
+  }
+  function moveArticle(i, dir) {
+    var j = i + dir;
+    if (j < 0 || j >= listCache.length) return;
+    if (needToken()) return;
+    localStorage.setItem("gh_token", tokenEl.value.trim());
+    var aSlug = listCache[i].slug, bSlug = listCache[j].slug;
+    show("ok", "جاري حفظ الترتيب الجديد...");
+    fetchIndex().then(function (idx) {
+      var list = idx.list, pa = -1, pb = -1;
+      list.forEach(function (e, k) { if (e.slug === aSlug) pa = k; if (e.slug === bSlug) pb = k; });
+      if (pa < 0 || pb < 0) throw new Error("تعذر إيجاد المقالين في الفهرس");
+      var t = list[pa]; list[pa] = list[pb]; list[pb] = t;
+      return saveIndex(list, idx.sha, "إعادة ترتيب المقالات");
+    }).then(function () {
+      show("ok", "تم حفظ الترتيب الجديد ✓");
+      loadList();
+    }).catch(function (err) { show("err", "فشل حفظ الترتيب: " + err.message); });
+  }
+  function deleteArticle(art) {
+    if (!art) return;
+    if (!confirm("حذف «" + (art.title || art.slug) + "» نهائيًا؟\nسيُحذف ملف المقال ويُزال من القائمة — لا يمكن التراجع.")) return;
+    if (needToken()) return;
+    localStorage.setItem("gh_token", tokenEl.value.trim());
+    show("ok", "جاري حذف المقال...");
+    var base = "/repos/" + OWNER + "/" + REPO + "/contents";
+    api(base + "/articles/" + art.slug + ".md?ref=" + BRANCH).then(function (mdFile) {
+      var p = mdFile ? api(base + "/articles/" + art.slug + ".md", {
+        method: "DELETE",
+        body: JSON.stringify({ message: "حذف مقال: " + (art.title || art.slug), sha: mdFile.sha, branch: BRANCH })
+      }) : null;
+      return Promise.resolve(p).then(fetchIndex);
+    }).then(function (idx) {
+      var list = idx.list.filter(function (e) { return e.slug !== art.slug; });
+      return saveIndex(list, idx.sha, "حذف مقال: " + (art.title || art.slug));
+    }).then(function () {
+      if (editingSlug === art.slug) resetToNew();
+      show("ok", "تم حذف المقال ✓");
+      loadList();
+    }).catch(function (err) { show("err", "فشل الحذف: " + err.message); });
+  }
 
   // ---- GitHub API ----
   function api(path, opts) {

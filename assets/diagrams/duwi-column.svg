@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 430" direction="rtl" font-family="Segoe UI, Tahoma, Arial, sans-serif">
+  <rect width="640" height="430" fill="#f5efe3"/>
+  <text x="320" y="30" text-anchor="middle" font-size="17" font-weight="bold" fill="#2c2418">العمود الطبقي المبسط — متكون الضوي الحامل للفوسفات</text>
+
+  <!-- Dakhla -->
+  <rect x="110" y="60" width="320" height="80" fill="#5c5148" stroke="#3a332c"/>
+  <text x="270" y="92" text-anchor="middle" font-size="15" font-weight="bold" fill="#f5efe3">متكون الداخلة</text>
+  <text x="270" y="114" text-anchor="middle" font-size="13" fill="#d8cfc0">Dakhla Formation — طفلة داكنة (غطاء علوي)</text>
+
+  <!-- Duwi (highlighted) -->
+  <rect x="110" y="140" width="320" height="150" fill="#7a6248" stroke="#4c3d2a" stroke-width="3"/>
+  <rect x="102" y="132" width="336" height="166" fill="none" stroke="#3d6b4f" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="270" y="180" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff8ec">متكون الضوي ★</text>
+  <text x="270" y="202" text-anchor="middle" font-size="13" fill="#f0e6d4">Duwi Formation — الطبقة الحاملة</text>
+  <text x="270" y="228" text-anchor="middle" font-size="12" fill="#e8ddc8">طفلة + حجر جيري + مارل + حجر رملي + فوسفورايت</text>
+  <text x="270" y="250" text-anchor="middle" font-size="12" fill="#e8ddc8">السماكة: ‏20–70‏ مترًا تقريبًا</text>
+  <text x="270" y="272" text-anchor="middle" font-size="12" fill="#e8ddc8">نسبة P₂O₅ في الأطبان الاقتصادية: من 24 إلى 30%</text>
+
+  <!-- Qusseir -->
+  <rect x="110" y="290" width="320" height="80" fill="#9a4f3a" stroke="#6e3423"/>
+  <text x="270" y="322" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff1e8">متكون القصير</text>
+  <text x="270" y="344" text-anchor="middle" font-size="13" fill="#f2dcd2">Qusseir Formation — طفلة ملونة (أساس)</text>
+
+
+
+  <text x="320" y="402" text-anchor="middle" font-size="12.5" fill="#8a7a5c">مخطط توضيحي مبسط غير مقاس — ترتيب الطبقات كما في المراجع الجيولوجية</text>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 430" direction="rtl" font-family="Segoe UI, Tahoma, Arial, sans-serif">
+  <rect width="640" height="430" fill="#f5efe3"/>
+  <text x="320" y="30" text-anchor="middle" font-size="17" font-weight="bold" fill="#2c2418">سلّم تصنيف الموارد والاحتياطيات — كود JORC</text>
+
+  <!-- confidence arrow -->
+  <line x1="600" y1="370" x2="600" y2="60" stroke="#8a7a5c" stroke-width="2"/>
+  <polygon points="600,48 594,62 606,62" fill="#8a7a5c"/>
+  <text x="610" y="215" font-size="13" fill="#8a7a5c" transform="rotate(-90 610 215)" text-anchor="middle">درجة الثقة الجيولوجية تزيد ↑</text>
+
+  <!-- resources -->
+  <text x="150" y="66" text-anchor="middle" font-size="14" font-weight="bold" fill="#3d6b4f">الموارد المعدنية (Mineral Resources)</text>
+  <rect x="60" y="80" width="180" height="58" rx="8" fill="#cdbd9a" stroke="#8a7a5c"/>
+  <text x="150" y="104" text-anchor="middle" font-size="15" font-weight="bold" fill="#2c2418">مستنتج</text>
+  <text x="150" y="124" text-anchor="middle" font-size="13" fill="#2c2418">Inferred</text>
+
+  <rect x="60" y="152" width="180" height="58" rx="8" fill="#b3a67f" stroke="#8a7a5c"/>
+  <text x="150" y="176" text-anchor="middle" font-size="15" font-weight="bold" fill="#2c2418">مُشار إليه</text>
+  <text x="150" y="196" text-anchor="middle" font-size="13" fill="#2c2418">Indicated</text>
+
+  <rect x="60" y="224" width="180" height="58" rx="8" fill="#8f9678" stroke="#5c6648"/>
+  <text x="150" y="248" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e2b20">مُقاس</text>
+  <text x="150" y="268" text-anchor="middle" font-size="13" fill="#1e2b20">Measured</text>
+
+  <!-- conversion arrow -->
+  <line x1="260" y1="253" x2="330" y2="253" stroke="#3d6b4f" stroke-width="2.5"/>
+  <polygon points="342,253 328,247 328,259" fill="#3d6b4f"/>
+  <text x="300" y="238" text-anchor="middle" font-size="12.5" fill="#3d6b4f">العوامل المعدِّلة</text>
+  <text x="300" y="276" text-anchor="middle" font-size="12.5" fill="#3d6b4f">(Modifying Factors)</text>
+
+  <!-- reserves -->
+  <text x="445" y="196" text-anchor="middle" font-size="14" font-weight="bold" fill="#6b4a2f">الاحتياطيات الخام (Ore Reserves)</text>
+  <rect x="355" y="210" width="180" height="58" rx="8" fill="#c9a06a" stroke="#8a6a3c"/>
+  <text x="445" y="234" text-anchor="middle" font-size="15" font-weight="bold" fill="#2c2418">محتمل</text>
+  <text x="445" y="254" text-anchor="middle" font-size="13" fill="#2c2418">Probable</text>
+
+  <rect x="355" y="282" width="180" height="58" rx="8" fill="#a97f4c" stroke="#6e4f26"/>
+  <text x="445" y="306" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff8ec">مؤكد</text>
+  <text x="445" y="326" text-anchor="middle" font-size="13" fill="#fff8ec">Proved</text>
+
+  <!-- conversion notes -->
+  <text x="150" y="312" text-anchor="middle" font-size="12" fill="#6b5b3e">المستنتج لا يتحول إلى احتياطي إطلاقًا</text>
+  <text x="150" y="332" text-anchor="middle" font-size="12" fill="#6b5b3e">المُشار إليه ← محتمل فقط</text>
+  <text x="150" y="352" text-anchor="middle" font-size="12" fill="#6b5b3e">المُقاس ← مؤكد أو محتمل</text>
+
+  <text x="320" y="402" text-anchor="middle" font-size="12.5" fill="#8a7a5c">مخطط توضيحي مبسط — المرجع: JORC Code 2012</text>
+</svg>
