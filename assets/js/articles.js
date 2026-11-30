@@ -94,7 +94,7 @@
           md = md.replace(/^\s*#\s+[^\n]+\n+/, "");
           if (window.marked) {
             var html = window.marked.parse(md);
-          body.innerHTML = window.DOMPurify ? window.DOMPurify.sanitize(html) : html;
+          body.innerHTML = window.DOMPurify ? window.DOMPurify.sanitize(html) : "<pre style=\"white-space:pre-wrap;direction:ltr;text-align:left\">" + esc(md) + "</pre>";
           } else {
             // Minimal fallback: paragraphs and headings only
             body.innerHTML = md.split(/\n{2,}/).map(function (p) {

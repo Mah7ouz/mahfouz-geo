@@ -17,10 +17,11 @@
     }).catch(function () { return null; });
   }
 
+  var SRI = { "https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js": "sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" };
   function loadScript(src) {
     return new Promise(function (res, rej) {
       var s = document.createElement("script");
-      s.src = src; s.onload = res; s.onerror = rej;
+      s.src = src; if (SRI[src]) { s.integrity = SRI[src]; s.crossOrigin = "anonymous"; } s.onload = res; s.onerror = rej;
       document.body.appendChild(s);
     });
   }
@@ -28,7 +29,7 @@
   function openPanel(token) {
     if (opened) return;
     opened = true;
-    localStorage.setItem("gh_token", token);
+    sessionStorage.setItem("gh_token", token);
     fetch("assets/js/admin-panel.html", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (html) {
       app.innerHTML = html;
       document.getElementById("a-token").value = token;
@@ -60,11 +61,11 @@
   keyEl.addEventListener("paste", function () { setTimeout(attempt, 50); });
   keyEl.addEventListener("keydown", function (e) { if (e.key === "Enter") attempt(); });
 
-  var saved = localStorage.getItem("gh_token");
+  var saved = sessionStorage.getItem("gh_token");
   if (saved) {
     check(saved).then(function (ok) {
       if (ok === true) openPanel(saved);
-      else if (ok === false) localStorage.removeItem("gh_token");
+      else if (ok === false) sessionStorage.removeItem("gh_token");
     });
   }
 })();

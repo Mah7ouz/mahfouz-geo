@@ -25,13 +25,13 @@
     $("a-token-ok").style.display = has ? "" : "none";
     $("a-token-setup").style.display = has ? "none" : "";
   }
-  tokenEl.value = localStorage.getItem("gh_token") || "";
+  tokenEl.value = sessionStorage.getItem("gh_token") || "";
   tokenEl.addEventListener("change", function () {
-    localStorage.setItem("gh_token", tokenEl.value.trim());
+    sessionStorage.setItem("gh_token", tokenEl.value.trim());
     refreshTokenUI();
   });
   tokenEl.addEventListener("input", function () {
-    localStorage.setItem("gh_token", tokenEl.value.trim());
+    sessionStorage.setItem("gh_token", tokenEl.value.trim());
   });
   $("a-token-toggle").addEventListener("click", function (e) {
     e.preventDefault();
@@ -374,7 +374,7 @@
     var j = i + dir;
     if (j < 0 || j >= listCache.length) return;
     if (needToken()) return;
-    localStorage.setItem("gh_token", tokenEl.value.trim());
+    sessionStorage.setItem("gh_token", tokenEl.value.trim());
     var aSlug = listCache[i].slug, bSlug = listCache[j].slug;
     show("ok", "جاري حفظ الترتيب الجديد...");
     fetchIndex().then(function (idx) {
@@ -392,7 +392,7 @@
     if (!art) return;
     if (!confirm("حذف «" + (art.title || art.slug) + "» نهائيًا؟\nسيُحذف ملف المقال ويُزال من القائمة — لا يمكن التراجع.")) return;
     if (needToken()) return;
-    localStorage.setItem("gh_token", tokenEl.value.trim());
+    sessionStorage.setItem("gh_token", tokenEl.value.trim());
     show("ok", "جاري حذف المقال...");
     var base = "/repos/" + OWNER + "/" + REPO + "/contents";
     api(base + "/articles/" + art.slug + ".md?ref=" + BRANCH).then(function (mdFile) {
@@ -433,7 +433,7 @@
   $("a-publish").addEventListener("click", function () {
     var art = collect(); if (!art) return;
     if (!tokenEl.value.trim()) { show("err", "النشر المباشر غير مفعّل بعد — فعّله من قسم التفعيل بالأعلى (مرة واحدة)، أو نزّل الملفات وابعتها لمساعدك."); return; }
-    localStorage.setItem("gh_token", tokenEl.value.trim());
+    sessionStorage.setItem("gh_token", tokenEl.value.trim());
     var isEdit = !!editingSlug;
     show("ok", isEdit ? "جاري حفظ التعديلات..." : "جاري النشر...");
 
