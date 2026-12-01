@@ -64,19 +64,24 @@
   slugEl.addEventListener("input", function () { slugEl.dataset.touched = "1"; });
 
   // ---- cover image ----
-  var DEFAULT_COVER = "assets/img/default-cover.jpg";
-  var coverPath = "";      // saved cover path ("" = default)
+  var coverPath = "";      // saved cover path ("" = auto tile from the first tag)
   var pendingCover = null; // { b64, path, url } chosen but not uploaded yet
   var coverCache = {};     // path -> data URL, so the preview works before Pages redeploys
+  function autoCover() {
+    var t = (tagsEl && tagsEl.value || "").split(/[،,]/).map(function (x) { return x.trim(); }).filter(Boolean)[0];
+    return window.articleCoverFallback ? window.articleCoverFallback({ tags: t ? [t] : [] }) : "assets/img/default-cover.jpg";
+  }
   function showCover() {
-    var src = pendingCover ? pendingCover.url : ((coverCache[coverPath] || coverPath) || DEFAULT_COVER);
+    var src = pendingCover ? pendingCover.url : ((coverCache[coverPath] || coverPath) || autoCover());
     $("a-cover-img").src = src;
-    $("a-cover-badge").textContent = (pendingCover || coverPath) ? "صورة الغلاف المختارة" : "الصورة الافتراضية";
+    $("a-cover-badge").textContent = (pendingCover || coverPath) ? "صورة الغلاف المختارة" : "صورة تلقائية حسب الوسم";
     var pc = $("p-cover");
     if (pendingCover || coverPath) { pc.src = src; pc.style.display = ""; } else { pc.removeAttribute("src"); pc.style.display = "none"; }
   }
   $("a-coverbtn").addEventListener("click", function () { $("a-coverfile").click(); });
-  $("a-coverreset").addEventListener("click", function () { pendingCover = null; coverPath = ""; showCover(); show("ok", "تم الرجوع للصورة الافتراضية — تُحفظ عند الضغط على نشر."); });
+  $("a-coverreset").addEventListener("click", function () { pendingCover = null; coverPath = ""; showCover(); show("ok", "تم الرجوع للصورة التلقائية — تُحفظ عند الضغط على نشر."); });
+  tagsEl.addEventListener("input", function () { if (!pendingCover && !coverPath) showCover(); });
+  showCover();
   $("a-coverfile").addEventListener("change", function () {
     var f = this.files && this.files[0];
     this.value = "";

@@ -8,7 +8,8 @@
       "JORC",
       "احتياطيات",
       "تقارير"
-    ]
+    ],
+    "cover": "assets/img/cover-jorc-code-explained.jpg"
   },
   {
     "slug": "egypt-phosphate-belts",
@@ -19,7 +20,8 @@
       "فوسفات",
       "مصر",
       "جيولوجيا"
-    ]
+    ],
+    "cover": "assets/img/cover-egypt-phosphate-belts.jpg"
   },
   {
     "slug": "from-exploration-to-production",
@@ -30,6 +32,7 @@
       "تعدين",
       "فوسفات",
       "استكشاف"
-    ]
+    ],
+    "cover": "assets/img/cover-from-exploration-to-production.jpg"
   }
 ]

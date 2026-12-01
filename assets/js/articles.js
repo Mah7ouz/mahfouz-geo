@@ -4,7 +4,24 @@
   "use strict";
 
   var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>';
-  var DEFAULT_COVER = "assets/img/default-cover.jpg";
+  // Each article without its own cover gets a distinct tile built from its first tag,
+  // so a new article never inherits another article's photo.
+  function fallbackCover(a) {
+    var tag = (a && a.tags && a.tags[0]) || "مقال";
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16424d"/><stop offset="1" stop-color="#0b1b22"/></linearGradient></defs>' +
+      '<rect width="1200" height="600" fill="url(#g)"/>' +
+      '<g fill="none" stroke="#ffffff" stroke-opacity=".06" stroke-width="2">' +
+      '<path d="M-40 470 C 200 430 360 520 620 480 S 1000 410 1240 460"/>' +
+      '<path d="M-40 520 C 220 470 380 570 660 520 S 1020 450 1240 500"/>' +
+      '<path d="M-40 570 C 240 510 400 620 700 560 S 1040 490 1240 540"/></g>' +
+      '<g stroke="#c99a3c" stroke-width="9" stroke-linecap="round" opacity=".9">' +
+      '<path d="M120 430 H 330"/><path d="M120 462 H 255"/><path d="M120 494 H 295"/></g>' +
+      '<text x="1080" y="345" text-anchor="end" font-family="Tajawal, Tahoma, Arial, sans-serif" font-size="110" font-weight="700" fill="#e6c688">' + esc(tag) + '</text>' +
+      '</svg>';
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+  window.articleCoverFallback = fallbackCover;
   var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m6-7-7 7 7 7"/></svg>';
 
   function esc(s) {
@@ -22,7 +39,7 @@
   function card(a) {
     var tags = (a.tags || []).slice(0, 2).map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("");
     return '<div class="article-card reveal visible">' +
-      '<div class="article-thumb has-img"><img src="' + esc(a.cover || DEFAULT_COVER) + '" alt="" loading="lazy"></div>' +
+      '<div class="article-thumb has-img"><img src="' + esc(a.cover || fallbackCover(a)) + '" alt="" loading="lazy"></div>' +
       '<div class="article-body">' +
       '<div class="article-meta"><span>' + fmtDate(a.date) + "</span>" + tags + "</div>" +
       "<h3><a href=\"" + encodeURIComponent(a.slug) + '.html">' + esc(a.title) + "</a></h3>" +

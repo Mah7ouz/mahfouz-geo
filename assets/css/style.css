@@ -267,7 +267,7 @@ ul { list-style: none; }
 }
 .article-card:hover { transform: translateY(-7px); box-shadow: var(--shadow); }
 .article-thumb {
-  height: 150px; display: grid; place-items: center; color: rgba(255,255,255,.9);
+  aspect-ratio: 2 / 1; display: grid; place-items: center; color: rgba(255,255,255,.9);
   background: linear-gradient(140deg, var(--deep-2), var(--deep-3));
   position: relative; overflow: hidden;
 }
