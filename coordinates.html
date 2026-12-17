@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org https://tile.openstreetmap.org; connect-src 'self'; base-uri 'self'; frame-ancestors 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>حاسبة إحداثيات أركان الرخصة | محمد محفوظ</title>
+<meta name="description" content="حاسبة مجانية لأركان الرخصة التعدينية: من ركن البداية وزاوية الانحراف وطولَي الضلعين إلى أربعة أركان بإحداثيات درجات ودقائق وثوانٍ، مع المساحة والخريطة وملفات التصدير. تعمل من المتصفح بلا تثبيت.">
+<link rel="canonical" href="https://mah7ouz.github.io/mahfouz-geo/coordinates.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="محمد محفوظ - جيولوجي تعدين">
+<meta property="og:title" content="حاسبة إحداثيات أركان الرخصة | محمد محفوظ">
+<meta property="og:description" content="أدخل ركن البداية والزاوية والضلعين، واحصل على أركان الرخصة الأربعة والمساحة على الخريطة — أداة ميدانية مجانية تعمل من المتصفح.">
+<meta property="og:url" content="https://mah7ouz.github.io/mahfouz-geo/coordinates.html">
+<meta property="og:locale" content="ar_AR">
+<meta name="theme-color" content="#0b1b22">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --paper:#f7f4ee; --paper-2:#efe9dd; --card:#ffffff; --ink:#13242c; --muted:#5c6d75;
+  --line:#e4ddcf; --deep:#0b1b22; --deep-2:#103038; --deep-3:#16424d;
+  --accent:#c99a3c; --accent-strong:#a87d24; --accent-soft:rgba(201,154,60,.14);
+  --ok:#1e7d5a; --err:#b03a2e; --radius:16px; --radius-sm:10px;
+  --shadow:0 10px 30px rgba(19,36,44,.08); --shadow-lg:0 18px 50px rgba(11,27,34,.18);
+  --font-head:"Cairo",sans-serif; --font-body:"Tajawal",sans-serif; --max:1140px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--paper);color:var(--ink);line-height:1.85;font-size:17px;overflow-x:hidden}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.45;color:var(--ink)}
+a{color:inherit;text-decoration:none}
+img,svg{display:block;max-width:100%}
+ul{list-style:none}
+.container{width:min(var(--max),92%);margin-inline:auto}
+::selection{background:var(--accent);color:#fff}
+
+/* header */
+.site-header{position:fixed;inset-inline:0;top:0;z-index:100;transition:background .35s,box-shadow .35s,padding .35s;padding:18px 0}
+.site-header.scrolled{background:rgba(11,27,34,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 24px rgba(0,0,0,.25);padding:10px 0}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff}
+.brand-mark{width:42px;height:42px;flex:none}
+.brand-name{font-family:var(--font-head);font-weight:800;font-size:1.15rem;line-height:1.2}
+.brand-name small{display:block;font-size:.68rem;font-weight:600;color:var(--accent);letter-spacing:.06em}
+.nav{display:flex;align-items:center;gap:26px}
+.nav-link{color:rgba(255,255,255,.86);font-weight:500;font-size:.98rem;position:relative;padding:4px 2px;transition:color .25s}
+.nav-link::after{content:"";position:absolute;bottom:-2px;inset-inline-start:0;width:0;height:2px;background:var(--accent);border-radius:2px;transition:width .3s}
+.nav-link:hover,.nav-link.active{color:var(--accent)}
+.nav-link:hover::after,.nav-link.active::after{width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-family:var(--font-head);font-weight:700;font-size:.98rem;padding:12px 26px;border-radius:999px;border:2px solid transparent;cursor:pointer;transition:transform .25s,box-shadow .25s,background .25s,color .25s,border-color .25s;line-height:1.4}
+.btn svg{width:18px;height:18px}
+.btn-accent{background:var(--accent);color:#1d1a0e;box-shadow:0 8px 22px rgba(201,154,60,.35)}
+.btn-accent:hover{background:var(--accent-strong);color:#fff;transform:translateY(-3px);box-shadow:0 14px 30px rgba(201,154,60,.4)}
+.btn-outline{border-color:var(--ink);color:var(--ink);background:transparent}
+.btn-outline:hover{background:var(--ink);color:var(--paper);transform:translateY(-3px)}
+.btn-ghost{border-color:rgba(255,255,255,.4);color:#fff;background:transparent}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-3px)}
+.btn-sm{padding:9px 20px;font-size:.9rem}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important;box-shadow:none}
+.burger{display:none;background:none;border:0;cursor:pointer;width:44px;height:44px;padding:8px;z-index:110}
+.burger span{display:block;height:2.5px;background:#fff;border-radius:3px;margin:6px 0;transition:transform .3s,opacity .3s}
+.burger.open span:nth-child(1){transform:translateY(8.5px) rotate(45deg)}
+.burger.open span:nth-child(2){opacity:0}
+.burger.open span:nth-child(3){transform:translateY(-8.5px) rotate(-45deg)}
+
+/* page hero */
+.page-hero{padding:150px 0 64px;background:radial-gradient(800px 400px at 80% -20%,#1b5563 0%,transparent 60%),linear-gradient(160deg,var(--deep),var(--deep-2));color:#fff;text-align:center;position:relative;overflow:hidden}
+.page-hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:30px 30px}
+.page-hero h1{color:#fff;font-size:clamp(1.7rem,4.2vw,2.6rem);position:relative}
+.page-hero p{color:rgba(255,255,255,.76);max-width:640px;margin:14px auto 0;position:relative;font-size:1.06rem}
+.breadcrumb{position:relative;display:inline-flex;gap:8px;font-size:.87rem;color:rgba(255,255,255,.6);margin-bottom:14px}
+.breadcrumb a{color:var(--accent)}
+.hero-tags{position:relative;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:22px}
+.hero-tag{background:rgba(201,154,60,.14);border:1px solid rgba(201,154,60,.4);color:var(--accent);padding:5px 14px;border-radius:999px;font-size:.8rem;font-weight:700;font-family:var(--font-head)}
+
+/* layout */
+.section{padding:56px 0 72px}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+.calc-inputs{}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+.panel + .panel{margin-top:26px}
+.panel-head{display:flex;align-items:center;gap:10px;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.panel-head h2,.panel-head h3{font-size:1.08rem;font-weight:800}
+.panel-head .ph-num{width:30px;height:30px;flex:none;border-radius:9px;background:var(--accent-soft);color:var(--accent-strong);display:grid;place-items:center;font-family:var(--font-head);font-weight:800;font-size:.95rem}
+
+/* form */
+.field{margin-bottom:18px}
+.field > label,.f-label{display:block;font-family:var(--font-head);font-weight:700;font-size:.92rem;margin-bottom:7px}
+.f-label .req{color:var(--err)}
+.f-hint{color:var(--muted);font-size:.84rem;font-weight:400;font-family:var(--font-body);margin-top:4px}
+input[type=text],input[type=number],select{width:100%;font-family:var(--font-body);font-size:1rem;color:var(--ink);background:#fbf9f4;border:1.5px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px;transition:border-color .25s,box-shadow .25s;appearance:none;-webkit-appearance:none}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(201,154,60,.15);background:#fff}
+input.bad{border-color:var(--err);background:#fdf3f2}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235c6d75' stroke-width='2.4'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 12px center;padding-inline-end:34px}
+.dms{display:grid;grid-template-columns:1.15fr .9fr .9fr 1.05fr;gap:8px}
+.dms input{text-align:center;padding:12px 6px;font-variant-numeric:tabular-nums}
+.dms-cap{display:grid;grid-template-columns:1.15fr .9fr .9fr 1.05fr;gap:8px;margin-top:5px;font-size:.72rem;color:var(--muted);text-align:center;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.coord-block{background:#fbf9f4;border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px;margin-bottom:14px}
+.coord-block .cb-title{font-family:var(--font-head);font-weight:800;font-size:.9rem;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.coord-block .cb-title .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.unit-row{display:flex;gap:0;border:1.5px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;background:#fbf9f4}
+.unit-row button{flex:1;border:0;background:transparent;padding:10px 6px;font-family:var(--font-head);font-weight:700;font-size:.9rem;color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
+.unit-row button[aria-pressed=true]{background:var(--accent);color:#1d1a0e}
+.err-msg{display:none;color:var(--err);font-size:.84rem;font-weight:700;margin-top:5px}
+.err-msg.show{display:block}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+
+/* status */
+.status{display:none;margin-top:18px;padding:13px 16px;border-radius:var(--radius-sm);font-weight:700;font-size:.93rem;line-height:1.7}
+.status.show{display:block}
+.status.err{background:rgba(176,58,46,.08);color:var(--err);border:1px solid rgba(176,58,46,.28)}
+.status.warn{background:rgba(201,154,60,.12);color:var(--accent-strong);border:1px solid rgba(201,154,60,.4)}
+
+/* results */
+.area-box{background:linear-gradient(150deg,var(--deep),var(--deep-3));border-radius:var(--radius);padding:22px;color:#fff;margin-bottom:20px}
+.area-box .ab-label{font-size:.82rem;color:rgba(255,255,255,.62);font-weight:700}
+.area-box .ab-main{font-family:var(--font-head);font-weight:900;font-size:clamp(1.7rem,6vw,2.2rem);color:var(--accent);line-height:1.3;margin:2px 0 6px}
+.area-box .ab-unit{font-size:.5em;font-weight:700;color:rgba(255,255,255,.75)}
+.area-box .ab-alt{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.86rem;color:rgba(255,255,255,.78)}
+.area-box .ab-alt b{color:#fff;font-weight:700}
+.corner{border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px;margin-bottom:10px;background:#fff;transition:border-color .2s}
+.corner:first-of-type{border-color:rgba(201,154,60,.55);background:#fffdf7}
+.corner-head{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.corner-badge{width:28px;height:28px;flex:none;border-radius:8px;background:var(--deep-3);color:#fff;display:grid;place-items:center;font-family:var(--font-head);font-weight:800;font-size:.9rem}
+.corner:first-of-type .corner-badge{background:var(--accent);color:#1d1a0e}
+.corner-role{font-family:var(--font-head);font-weight:700;font-size:.86rem;color:var(--muted)}
+.copy-mini{margin-inline-start:auto;border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 12px;font-family:var(--font-body);font-weight:700;font-size:.78rem;color:var(--muted);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.copy-mini:hover{background:var(--accent-soft);color:var(--accent-strong);border-color:var(--accent)}
+.copy-mini.done{background:rgba(30,125,90,.12);color:var(--ok);border-color:rgba(30,125,90,.4)}
+.corner-line{display:flex;gap:10px;align-items:baseline;padding:2px 0}
+.cl-label{font-size:.78rem;color:var(--muted);font-weight:700;min-width:66px;flex:none}
+.cl-val{font-variant-numeric:tabular-nums;font-size:.95rem;font-weight:700;letter-spacing:.01em;direction:ltr;unicode-bidi:isolate;font-family:var(--font-head)}
+.corner-line.dec .cl-val{font-size:.86rem;font-weight:500;color:var(--muted)}
+.sides{margin-top:6px;border-top:1px dashed var(--line);padding-top:12px}
+.side-row{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;padding:3px 0}
+.side-row span:first-child{color:var(--muted);font-weight:700}
+.side-row span:last-child{direction:ltr;font-variant-numeric:tabular-nums;font-weight:700}
+.note{font-size:.84rem;color:var(--muted);background:#fbf9f4;border:1px dashed var(--line);border-radius:var(--radius-sm);padding:11px 14px;margin-top:14px;line-height:1.75}
+
+/* map */
+.map-card{margin-top:26px}
+.map-tools{display:flex;gap:6px;margin-inline-start:auto;background:#f1ece2;border-radius:999px;padding:4px}
+.map-tools button{border:0;background:transparent;border-radius:999px;padding:5px 12px;font-family:var(--font-head);font-weight:700;font-size:.78rem;color:var(--muted);cursor:pointer;white-space:nowrap}
+.map-tools button[aria-pressed=true]{background:#fff;color:var(--deep-3);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.map-wrap{position:relative}
+#map,#sketch{height:400px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--line);background:#eef1ec}
+.map-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;border-radius:var(--radius-sm);border:1px dashed var(--line);background:#f7f4ee;color:var(--muted);font-size:.9rem;font-weight:700}
+#sketch{display:flex;align-items:center;justify-content:center;background:#f4f1e9}
+#map[hidden],#sketch[hidden],#mapEmpty[hidden]{display:none!important}
+#sketch svg{width:100%;height:100%}
+.map-note{font-size:.8rem;color:var(--muted);margin-top:8px}
+
+/* export */
+.exp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.exp-btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border:1.5px solid var(--line);border-radius:var(--radius-sm);background:#fff;cursor:pointer;font-family:var(--font-head);font-weight:700;font-size:.86rem;color:var(--ink);transition:transform .2s,border-color .2s,background .2s}
+.exp-btn:hover{transform:translateY(-3px);border-color:var(--accent);background:var(--accent-soft)}
+.exp-btn svg{width:22px;height:22px;color:var(--accent-strong)}
+.exp-btn small{font-family:var(--font-body);font-weight:400;color:var(--muted);font-size:.72rem}
+
+/* how it works */
+details.how{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 22px;margin-top:26px}
+details.how summary{cursor:pointer;font-family:var(--font-head);font-weight:800;font-size:1rem;color:var(--ink)}
+details.how ul{margin-top:14px;padding-inline-start:6px}
+details.how li{position:relative;padding-inline-start:20px;margin-bottom:9px;font-size:.93rem;color:#33454d}
+details.how li::before{content:"";position:absolute;inset-inline-start:0;top:11px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+details.how b{color:var(--ink)}
+
+/* footer */
+.site-footer{background:var(--deep);color:rgba(255,255,255,.75);padding:56px 0 0}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px;padding-bottom:40px}
+.site-footer .brand{margin-bottom:14px}
+.site-footer p{font-size:.94rem;max-width:340px}
+.footer-title{color:#fff;font-family:var(--font-head);font-size:1.05rem;margin-bottom:16px}
+.footer-links li{margin-bottom:10px}
+.footer-links a{color:rgba(255,255,255,.7);transition:color .25s;font-size:.95rem}
+.footer-links a:hover{color:var(--accent)}
+.footer-contact li{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:.93rem}
+.footer-contact svg{width:17px;height:17px;color:var(--accent);flex:none}
+.footer-contact span{direction:ltr;unicode-bidi:embed}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.1);padding:20px 0;text-align:center;font-size:.87rem;color:rgba(255,255,255,.5)}
+
+@media (max-width:992px){
+  .calc-grid{grid-template-columns:1fr}
+  .calc-inputs{position:static}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .exp-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .section{padding:36px 0 56px}
+  .page-hero{padding:120px 0 48px}
+  .panel{padding:18px}
+  .nav{position:fixed;inset:0;background:rgba(11,27,34,.98);flex-direction:column;justify-content:center;gap:30px;transform:translateY(-100%);transition:transform .4s}
+  .nav.open{transform:translateY(0)}
+  .nav-link{font-size:1.25rem;color:#fff!important}
+  .burger{display:block}
+  .footer-grid{grid-template-columns:1fr}
+  #map,#sketch{height:300px}
+  .dms{grid-template-columns:1.1fr .85fr .85fr 1.1fr}
+  .dms select{padding:12px 6px;padding-inline-end:18px;background-position:left 4px center;font-size:.9rem}
+  .cl-label{min-width:58px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="brand">
+      <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <circle cx="24" cy="24" r="22" fill="#103038" stroke="#c99a3c" stroke-width="2"/>
+        <path d="M10 30 L19 17 L25 25 L30 19 L38 30 Z" fill="#c99a3c"/>
+        <path d="M10 33 H38" stroke="#c99a3c" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+        <path d="M13 37 H35" stroke="#c99a3c" stroke-width="2" stroke-linecap="round" opacity=".35"/>
+      </svg>
+      <span class="brand-name">محمد محفوظ<small>جيولوجي تعدين · MINING GEOLOGIST</small></span>
+    </a>
+    <nav class="nav" id="nav">
+      <a class="nav-link" href="index.html">الرئيسية</a>
+      <a class="nav-link" href="index.html#services">الخدمات</a>
+      <a class="nav-link" href="simulator.html">المحاكي</a>
+      <a class="nav-link active" href="coordinates.html">حاسبة الأركان</a>
+      <a class="nav-link" href="articles.html">المقالات</a>
+      <a class="nav-link" href="about.html">عنّي</a>
+      <a class="btn btn-accent btn-sm" href="contact.html">اطلب استشارة</a>
+    </nav>
+    <button class="burger" aria-label="القائمة" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">الرئيسية</a> <span>›</span> <span>حاسبة الأركان</span></div>
+    <h1>حاسبة إحداثيات أركان الرخصة</h1>
+    <p>أدخل ركن البداية وزاوية الانحراف وطولَي الضلعين، فتحصل على الأركان الأربعة بدرجات ودقائق وثوانٍ، والمساحة، والشكل على الخريطة — جاهزة للنسخ أو التصدير إلى جهازك.</p>
+    <div class="hero-tags">
+      <span class="hero-tag">مجانية بالكامل</span>
+      <span class="hero-tag">تعمل بلا تثبيت</span>
+      <span class="hero-tag">بلا حساب أو اشتراك</span>
+      <span class="hero-tag">تُصدّر GeoJSON وKML وCSV</span>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="calc-grid">
+
+      <!-- ===== INPUTS ===== -->
+      <div class="calc-inputs">
+        <div class="panel">
+          <div class="panel-head"><span class="ph-num">١</span><h2>بيانات الرخصة</h2></div>
+
+          <div class="field">
+            <label for="mineName">اسم المنجم أو الرخصة <span class="f-hint">(اختياري — يظهر في التقرير المصدَّر)</span></label>
+            <input type="text" id="mineName" placeholder="مثال: رخصة أبو طرطور — قطاع ٤" autocomplete="off">
+          </div>
+
+          <div class="coord-block">
+            <div class="cb-title"><span class="dot"></span> ركن البداية (أ)</div>
+            <div class="f-label">خط الطول</div>
+            <div class="dms">
+              <input type="number" id="lonDeg" inputmode="numeric" min="0" max="180" step="1" placeholder="30" aria-label="درجة خط الطول">
+              <input type="number" id="lonMin" inputmode="numeric" min="0" max="59" step="1" placeholder="15" aria-label="دقيقة خط الطول">
+              <input type="number" id="lonSec" inputmode="decimal" min="0" max="59.99" step="0.01" placeholder="00" aria-label="ثانية خط الطول">
+              <select id="lonHemi" aria-label="اتجاه خط الطول"><option value="E">شرق</option><option value="W">غرب</option></select>
+            </div>
+            <div class="dms-cap"><span>درجة</span><span>دقيقة</span><span>ثانية</span><span>اتجاه</span></div>
+            <div class="err-msg" id="errLon"></div>
+          </div>
+
+          <div class="coord-block">
+            <div class="cb-title"><span class="dot"></span> خط العرض للركن نفسه</div>
+            <div class="f-label">خط العرض</div>
+            <div class="dms">
+              <input type="number" id="latDeg" inputmode="numeric" min="0" max="90" step="1" placeholder="25" aria-label="درجة خط العرض">
+              <input type="number" id="latMin" inputmode="numeric" min="0" max="59" step="1" placeholder="05" aria-label="دقيقة خط العرض">
+              <input type="number" id="latSec" inputmode="decimal" min="0" max="59.99" step="0.01" placeholder="00" aria-label="ثانية خط العرض">
+              <select id="latHemi" aria-label="اتجاه خط العرض"><option value="N">شمال</option><option value="S">جنوب</option></select>
+            </div>
+            <div class="dms-cap"><span>درجة</span><span>دقيقة</span><span>ثانية</span><span>اتجاه</span></div>
+            <div class="err-msg" id="errLat"></div>
+          </div>
+
+          <div class="field">
+            <label for="angle">زاوية الانحراف <span class="f-hint">(بالدرجات، تُقاس من الشمال مع عقارب الساعة)</span></label>
+            <input type="number" id="angle" inputmode="decimal" step="0.0001" placeholder="15">
+            <div class="f-hint">0 = الضلع الأول نحو الشمال، 90 = نحو الشرق، 180 = نحو الجنوب. تُقبل القيم السالبة وفوق ٣٦٠.</div>
+            <div class="err-msg" id="errAngle"></div>
+          </div>
+
+          <div class="two">
+            <div class="field">
+              <label for="side1">الضلع أ ب</label>
+              <input type="number" id="side1" inputmode="decimal" step="0.001" min="0" placeholder="5">
+              <div class="err-msg" id="errSide1"></div>
+            </div>
+            <div class="field">
+              <label for="side2">الضلع ب ج</label>
+              <input type="number" id="side2" inputmode="decimal" step="0.001" min="0" placeholder="4">
+              <div class="err-msg" id="errSide2"></div>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:10px">
+            <div class="f-label">وحدة الأطوال</div>
+            <div class="unit-row" role="group" aria-label="وحدة الأطوال">
+              <button type="button" id="unitKm" aria-pressed="true">كيلومتر</button>
+              <button type="button" id="unitM" aria-pressed="false">متر</button>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-accent btn-sm" id="btnDemo">املأ مثالًا</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnClear">تفريغ</button>
+          </div>
+          <div class="status" id="status" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- ===== RESULTS ===== -->
+      <div>
+        <div class="panel" id="resultsPanel">
+          <div class="panel-head"><span class="ph-num">٢</span><h2>النتيجة</h2>
+            <button type="button" class="copy-mini" id="btnCopyAll" style="margin-inline-start:auto">نسخ الكل</button>
+          </div>
+
+          <div class="area-box">
+            <div class="ab-label">مساحة الرخصة</div>
+            <div class="ab-main" id="areaMain">—</div>
+            <div class="ab-alt">
+              <span>بالفدان: <b id="areaFed">—</b></span>
+              <span>بالمتر المربع: <b id="areaM2">—</b></span>
+            </div>
+          </div>
+
+          <div id="corners"></div>
+
+          <div class="sides" id="sidesBox" hidden>
+            <div class="side-row"><span>أ ب</span><span id="sd1">—</span></div>
+            <div class="side-row"><span>ب ج</span><span id="sd2">—</span></div>
+            <div class="side-row"><span>ج د</span><span id="sd3">—</span></div>
+            <div class="side-row"><span>د أ (الضلع الرابع)</span><span id="sd4">—</span></div>
+          </div>
+
+          <div class="note" id="closureNote" hidden></div>
+          <div class="note" id="emptyNote">املأ بيانات ركن البداية والزاوية والضلعين، وستظهر الأركان الأربعة هنا مباشرة أثناء الكتابة.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- MAP -->
+    <div class="panel map-card">
+          <div class="panel-head"><span class="ph-num">٣</span><h3>الشكل على الأرض</h3>
+            <div class="map-tools">
+              <button type="button" id="tabMap" aria-pressed="true">خريطة</button>
+              <button type="button" id="tabSketch" aria-pressed="false">مخطط</button>
+            </div>
+          </div>
+          <div class="map-wrap">
+            <div id="map"></div>
+            <div id="sketch" hidden></div>
+            <div id="mapEmpty" class="map-empty">أدخل بيانات الرخصة ليظهر شكلها على الخريطة هنا</div>
+          </div>
+          <div class="map-note" id="mapNote">الخريطة تُحمَّل من OpenStreetMap. لو تعذّر تحميلها (شبكة ضعيفة أو بلا إنترنت) يظهر المخطط الهندسي بدلًا منها ويعمل التصدير كما هو.</div>
+        </div>
+
+        <!-- EXPORT -->
+        <div class="panel map-card">
+          <div class="panel-head"><span class="ph-num">٤</span><h3>التصدير</h3></div>
+          <div class="exp-grid">
+            <button type="button" class="exp-btn" id="expTxt">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+              تقرير نصي <small>TXT</small>
+            </button>
+            <button type="button" class="exp-btn" id="expCsv">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+              جدول إحداثيات <small>CSV</small>
+            </button>
+            <button type="button" class="exp-btn" id="expGeo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>
+              مضلع للمعلومات الجغرافية <small>GeoJSON</small>
+            </button>
+            <button type="button" class="exp-btn" id="expKml">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg>
+              فتح في Google Earth <small>KML</small>
+            </button>
+          </div>
+      <div class="note" style="margin-top:14px">ملفات GeoJSON وKML تُفتح مباشرة في QGIS وGoogle Earth وArcGIS، وتصلح للرفع على أي جهاز GPS. ملف CSV يصلح لفتحه في Excel.</div>
+    </div>
+
+    <details class="how">
+      <summary>كيف تُحسب النتيجة؟</summary>
+      <ul>
+        <li><b>الزاوية تُقاس من الشمال باتجاه عقارب الساعة</b>، والضلعان متعامدان: الأول بالزاوية المُدخلة، والثاني بالزاوية + ٩٠°، والثالث بالزاوية + ١٨٠°.</li>
+        <li><b>الحساب جيوديسي على مجسم WGS84</b> (طريقة Vincenty)، أي أن الضلع يُمسح بمسافة حقيقية على سطح الأرض لا بفرق درجات ثابت. لذلك يبقى الضلع بطوله الحقيقي أيًّا كان موضع الرخصة أو خط عرضها.</li>
+        <li><b>المساحة تُحسب من الإحداثيات نفسها</b> على سطح المجسم، لا بضرب الضلعين فقط؛ والفرق بين الرقمين بسيط ويظهر في الملاحظة أسفل النتيجة.</li>
+        <li><b>الدرجات والدقائق والثواني تُطبَّع تلقائيًا</b>: إذا بلغت الثواني ٦٠ تُنقل دقيقة، وإذا بلغت الدقائق ٦٠ تُنقل درجة، وكذلك في الاتجاه السالب.</li>
+        <li><b>الاتجاهات سالبة أو غربية مقبولة</b>، والنتيجة تُعرض دائمًا بشرق/غرب وشمال/جنوب صحيحة بدل القيم السالبة.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a href="index.html" class="brand">
+          <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <circle cx="24" cy="24" r="22" fill="#103038" stroke="#c99a3c" stroke-width="2"/>
+            <path d="M10 30 L19 17 L25 25 L30 19 L38 30 Z" fill="#c99a3c"/>
+            <path d="M10 33 H38" stroke="#c99a3c" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+            <path d="M13 37 H35" stroke="#c99a3c" stroke-width="2" stroke-linecap="round" opacity=".35"/>
+          </svg>
+          <span class="brand-name">محمد محفوظ<small>جيولوجي تعدين · MINING GEOLOGIST</small></span>
+        </a>
+        <p>استشارات جيولوجية وتعدينية متخصصة في الفوسفات: تقارير، دراسات فنية، تقدير احتياطات، خرائط، حصر ومستخلصات، ومتابعات دورية للمناجم.</p>
+      </div>
+      <div>
+        <h4 class="footer-title">روابط سريعة</h4>
+        <ul class="footer-links">
+          <li><a href="index.html">الرئيسية</a></li>
+          <li><a href="index.html#services">الخدمات</a></li>
+          <li><a href="simulator.html">محاكي المنجم</a></li>
+          <li><a href="coordinates.html">حاسبة الأركان</a></li>
+          <li><a href="articles.html">المقالات</a></li>
+          <li><a href="contact.html">تواصل</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-title">تواصل معي</h4>
+        <ul class="footer-contact">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg><a href="mailto:mmahfouz355@gmail.com"><span>mmahfouz355@gmail.com</span></a></li>
+          <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12a9 9 0 1 0-16.5 5.1L3 21l4-1.4A9 9 0 0 0 21 12zm-4.6 3.1c-.2.5-1.1 1-1.5 1-.4.1-.9.1-1.5-.1-2.6-.8-4.3-3.7-4.4-3.9-.1-.2-1.1-1.4-1.1-2.7 0-1.3.7-1.9.9-2.2.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l.9-1c.2-.3.4-.2.7-.1l1.9.9c.3.2.5.2.6.4 0 .1 0 .6-.2 1.1z"/></svg><a href="https://wa.me/201091295561" target="_blank" rel="noopener"><span>+20 109 129 5561</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">جميع الحقوق محفوظة © <span id="year">2026</span> — محمد محفوظ، جيولوجي تعدين</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- header / nav ---------- */
+  var header = document.querySelector(".site-header");
+  function onScroll() { if (header) header.classList.toggle("scrolled", window.scrollY > 40); }
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  var burger = document.querySelector(".burger"), nav = document.querySelector(".nav");
+  if (burger && nav) {
+    burger.addEventListener("click", function () {
+      var open = nav.classList.toggle("open");
+      burger.classList.toggle("open", open);
+      burger.setAttribute("aria-expanded", open ? "true" : "false");
+      document.body.style.overflow = open ? "hidden" : "";
+    });
+  }
+  var y = document.getElementById("year"); if (y) y.textContent = new Date().getFullYear();
+
+  /* ---------- geodesy (WGS84) ---------- */
+  var A = 6378137.0, F = 1 / 298.257223563, E2 = F * (2 - F), EE = Math.sqrt(E2), BB = A * (1 - F);
+  function rad(d) { return d * Math.PI / 180; }
+  function deg(r) { return r * 180 / Math.PI; }
+  function Mrad(phi) { return A * (1 - E2) / Math.pow(1 - E2 * Math.sin(phi) * Math.sin(phi), 1.5); }
+  function Nrad(phi) { return A / Math.sqrt(1 - E2 * Math.sin(phi) * Math.sin(phi)); }
+
+  function direct(lat1, lon1, brg, dist) {
+    var al = rad(brg), s = dist;
+    var U1 = Math.atan((1 - F) * Math.tan(rad(lat1)));
+    var sU1 = Math.sin(U1), cU1 = Math.cos(U1);
+    var sig1 = Math.atan2(sU1, cU1 * Math.cos(al));
+    var sA = cU1 * Math.sin(al), c2A = 1 - sA * sA;
+    var u2 = c2A * (A * A - BB * BB) / (BB * BB);
+    var AA = 1 + u2 / 16384 * (4096 + u2 * (-768 + u2 * (320 - 175 * u2)));
+    var Bc = u2 / 1024 * (256 + u2 * (-128 + u2 * (74 - 47 * u2)));
+    var sig = s / (BB * AA), prev = Infinity, i = 0, c2sm = 0;
+    do {
+      prev = sig; c2sm = Math.cos(2 * sig1 + sig);
+      var dS = Bc * Math.sin(sig) * (c2sm + Bc / 4 * (Math.cos(sig) * (-1 + 2 * c2sm * c2sm) -
+        Bc / 6 * c2sm * (-3 + 4 * Math.sin(sig) * Math.sin(sig)) * (-3 + 4 * c2sm * c2sm)));
+      sig = s / (BB * AA) + dS; i++;
+    } while (Math.abs(sig - prev) > 1e-12 && i < 200);
+    c2sm = Math.cos(2 * sig1 + sig);
+    var tmp = sU1 * Math.sin(sig) - cU1 * Math.cos(sig) * Math.cos(al);
+    var lat2 = Math.atan2(sU1 * Math.cos(sig) + cU1 * Math.sin(sig) * Math.cos(al), (1 - F) * Math.sqrt(sA * sA + tmp * tmp));
+    var lam = Math.atan2(Math.sin(sig) * Math.sin(al), cU1 * Math.cos(sig) - sU1 * Math.sin(sig) * Math.cos(al));
+    var C = F / 16 * c2A * (4 + F * (4 - 3 * c2A));
+    var L = lam - (1 - C) * F * sA * (sig + C * Math.sin(sig) * (c2sm + C * Math.cos(sig) * (-1 + 2 * c2sm * c2sm)));
+    return { lat: deg(lat2), lon: lon1 + deg(L) };
+  }
+
+  function inverse(lat1, lon1, lat2, lon2) {
+    var L = rad(lon2 - lon1);
+    var U1 = Math.atan((1 - F) * Math.tan(rad(lat1))), U2 = Math.atan((1 - F) * Math.tan(rad(lat2)));
+    var sU1 = Math.sin(U1), cU1 = Math.cos(U1), sU2 = Math.sin(U2), cU2 = Math.cos(U2);
+    var lam = L, c2A = 1, c2sm = 0, sig = 0, sS = 0, cS = 0;
+    for (var i = 0; i < 200; i++) {
+      var sL = Math.sin(lam), cL = Math.cos(lam);
+      sS = Math.sqrt(Math.pow(cU2 * sL, 2) + Math.pow(cU1 * sU2 - sU1 * cU2 * cL, 2));
+      if (sS === 0) return 0;
+      cS = sU1 * sU2 + cU1 * cU2 * cL; sig = Math.atan2(sS, cS);
+      var sAl = cU1 * cU2 * sL / sS; c2A = Math.max(0, 1 - sAl * sAl);
+      c2sm = c2A > 1e-15 ? cS - 2 * sU1 * sU2 / c2A : 0;
+      var C = F / 16 * c2A * (4 + F * (4 - 3 * c2A)), prev = lam;
+      lam = L + (1 - C) * F * sAl * (sig + C * sS * (c2sm + C * cS * (-1 + 2 * c2sm * c2sm)));
+      if (Math.abs(lam - prev) < 1e-13) break;
+    }
+    var u2 = c2A * (A * A - BB * BB) / (BB * BB);
+    var AA = 1 + u2 / 16384 * (4096 + u2 * (-768 + u2 * (320 - 175 * u2)));
+    var Bc = u2 / 1024 * (256 + u2 * (-128 + u2 * (74 - 47 * u2)));
+    var dS = Bc * sS * (c2sm + Bc / 4 * (cS * (-1 + 2 * c2sm * c2sm) - Bc / 6 * c2sm * (-3 + 4 * sS * sS) * (-3 + 4 * c2sm * c2sm)));
+    return BB * AA * (sig - dS);
+  }
+
+  /* authalic-sphere polygon area (exact ellipsoidal area for the polygon) */
+  function qOf(phi) { var s = Math.sin(phi); return (1 - E2) * (s / (1 - E2 * s * s) - (1 / (2 * EE)) * Math.log((1 - EE * s) / (1 + EE * s))); }
+  var QP = qOf(Math.PI / 2), RQ = A * Math.sqrt(QP / 2);
+  function polygonArea(pts) {
+    var n = pts.length, S = 0, b = [];
+    for (var k = 0; k < n; k++) b.push(Math.asin(Math.max(-1, Math.min(1, qOf(rad(pts[k].lat)) / QP))));
+    for (var i = 0; i < n; i++) {
+      var j = (i + 1) % n, dl = rad(pts[j].lon - pts[i].lon);
+      var t1 = Math.tan(b[i] / 2), t2 = Math.tan(b[j] / 2);
+      S += 2 * Math.atan2(Math.tan(dl / 2) * (t1 + t2), 1 + t1 * t2);
+    }
+    return Math.abs(S) * RQ * RQ;
+  }
+
+  /* ---------- DMS ---------- */
+  function dmsParts(v) {
+    var t = Math.round(Math.abs(v) * 360000) / 100;      // hundredths of an arc-second
+    var d = Math.floor(t / 3600), rem = t - d * 3600;
+    var m = Math.floor(rem / 60), s = rem - m * 60;
+    if (s >= 59.999) { s = 0; m += 1; }
+    if (m >= 60) { m -= 60; d += 1; }
+    return { d: d, m: m, s: s };
+  }
+  function pad(n, w) { var t = String(n); while (t.length < w) t = "0" + t; return t; }
+  function dmsText(v, isLat) {
+    var p = dmsParts(v), h = isLat ? (v < 0 ? "S" : "N") : (v < 0 ? "W" : "E");
+    var sec = (p.s < 10 ? "0" : "") + p.s.toFixed(2);
+    return String(p.d) + "° " + pad(p.m, 2) + "′ " + sec + "″ " + h;
+  }
+
+  /* ---------- state ---------- */
+  var state = { unit: "km", pts: null, res: null, map: null, layer: null, tiles: 0, tileErr: 0, mode: "map" };
+
+  function el(id) { return document.getElementById(id); }
+  function num(id) {
+    var e = el(id); if (!e) return null;
+    var v = String(e.value).trim();
+    if (v === "") return null;
+    v = v.replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
+         .replace(/[۰-۹]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); })
+         .replace(/[٫،]/g, ".").replace(/\s+/g, "").replace(/[°'"’”]/g, "");
+    var n = parseFloat(v);
+    return isFinite(n) ? n : NaN;
+  }
+  function setErr(id, msg) {
+    var e = el(id); if (!e) return;
+    if (msg) { e.textContent = msg; e.classList.add("show"); } else { e.textContent = ""; e.classList.remove("show"); }
+  }
+  function mark(id, bad) { var e = el(id); if (e) e.classList.toggle("bad", !!bad); }
+  function status(msg, kind) {
+    var s = el("status");
+    if (!msg) { s.className = "status"; s.textContent = ""; return; }
+    s.className = "status show " + (kind || "err"); s.textContent = msg;
+  }
+
+  function readDMS(prefix, isLat, label) {
+    var d = num(prefix + "Deg"), m = num(prefix + "Min"), s = num(prefix + "Sec");
+    ["Deg", "Min", "Sec"].forEach(function (k) { mark(prefix + k, false); });
+    var maxDeg = isLat ? 90 : 180;
+    var bad = [];
+    if (d !== null && (isNaN(d) || d < 0 || d > maxDeg)) { bad.push("درجة " + label + " يجب أن تكون بين 0 و" + maxDeg + "."); mark(prefix + "Deg", true); }
+    if (m !== null && (isNaN(m) || m < 0 || m > 59)) { bad.push("دقيقة " + label + " يجب أن تكون بين 0 و59."); mark(prefix + "Min", true); }
+    if (s !== null && (isNaN(s) || s < 0 || s >= 60)) { bad.push("ثانية " + label + " يجب أن تكون بين 0 و59.99."); mark(prefix + "Sec", true); }
+    if (bad.length) return { err: bad.join(" ") };
+    if (d === null || m === null || s === null) return { empty: true };
+    var hemi = el(prefix + "Hemi").value;
+    var val = d + m / 60 + s / 3600;
+    if (hemi === "W" || hemi === "S") val = -val;
+    return { value: val, d: d, m: m, s: s, hemi: hemi };
+  }
+
+  /* ---------- compute ---------- */
+  function compute() {
+    setErr("errLon", ""); setErr("errLat", ""); setErr("errAngle", ""); setErr("errSide1", ""); setErr("errSide2", "");
+    var lon = readDMS("lon", false, "خط الطول");
+    var lat = readDMS("lat", true, "خط العرض");
+    var errs = [];
+    if (lon.err) { setErr("errLon", lon.err); errs.push(lon.err); }
+    if (lat.err) { setErr("errLat", lat.err); errs.push(lat.err); }
+    var ang = num("angle"), s1 = num("side1"), s2 = num("side2");
+    mark("angle", false); mark("side1", false); mark("side2", false);
+    if (ang !== null && isNaN(ang)) { setErr("errAngle", "الزاوية غير رقمية."); mark("angle", true); errs.push("الزاوية غير رقمية."); }
+    if (s1 !== null && (isNaN(s1) || s1 <= 0)) { setErr("errSide1", "أدخل طولًا أكبر من صفر."); mark("side1", true); errs.push("طول الضلع أ ب غير صحيح."); }
+    if (s2 !== null && (isNaN(s2) || s2 <= 0)) { setErr("errSide2", "أدخل طولًا أكبر من صفر."); mark("side2", true); errs.push("طول الضلع ب ج غير صحيح."); }
+    if (errs.length) { status(errs.join(" "), "err"); clearResult(); return; }
+    if (lon.empty || lat.empty || ang === null || s1 === null || s2 === null) { status(""); clearResult(); return; }
+
+    if (Math.abs(lat.value) > 89.9) { status("خط العرض قريب جدًا من القطب، والحساب عند القطب غير معرَّف.", "err"); clearResult(); return; }
+
+    var k = state.unit === "km" ? 1000 : 1;
+    var L1 = s1 * k, L2 = s2 * k;
+    if (L1 > 300000 || L2 > 300000) {
+      status("الضلع أطول من 300 كم — راجع الوحدة (كيلومتر/متر) قبل الاعتماد على النتيجة.", "warn");
+    } else { status(""); }
+
+    var p0 = { lat: lat.value, lon: lon.value };
+    var p1 = direct(p0.lat, p0.lon, ang, L1);
+    var p2 = direct(p1.lat, p1.lon, ang + 90, L2);
+    var p3 = direct(p2.lat, p2.lon, ang + 180, L1);
+    var pts = [p0, p1, p2, p3];
+
+    var area = polygonArea(pts);
+    var nominal = L1 * L2;
+    var dAB = inverse(p0.lat, p0.lon, p1.lat, p1.lon);
+    var dBC = inverse(p1.lat, p1.lon, p2.lat, p2.lon);
+    var dCD = inverse(p2.lat, p2.lon, p3.lat, p3.lon);
+    var dDA = inverse(p3.lat, p3.lon, p0.lat, p0.lon);
+
+    state.pts = pts;
+    state.res = { area: area, nominal: nominal, L1: L1, L2: L2, sides: [dAB, dBC, dCD, dDA], angle: ang, name: el("mineName").value.trim() };
+    renderResult();
+    drawMap();
+  }
+
+  function fmtLen(m) {
+    if (m >= 1000) return (m / 1000).toFixed(3) + " كم";
+    return m.toFixed(2) + " م";
+  }
+  function fmtNum(n, dec) {
+    return n.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+
+  function clearResult() {
+    state.pts = null; state.res = null;
+    el("areaMain").textContent = "—"; el("areaFed").textContent = "—"; el("areaM2").textContent = "—";
+    el("corners").innerHTML = ""; el("sidesBox").hidden = true;
+    el("closureNote").hidden = true; el("emptyNote").hidden = false;
+    el("btnCopyAll").disabled = true;
+    ["expTxt", "expCsv", "expGeo", "expKml"].forEach(function (i) { el(i).disabled = true; });
+    if (state.layer) { state.layer.clearLayers(); }
+    el("sketch").innerHTML = "";
+    el("mapEmpty").hidden = false;
+  }
+
+  var NAMES = ["أ", "ب", "ج", "د"];
+  var ROLES = ["ركن البداية", "الركن الثاني", "الركن الثالث", "الركن الرابع"];
+
+  function renderResult() {
+    var r = state.res, pts = state.pts;
+    el("emptyNote").hidden = true;
+    var km2 = r.area / 1e6;
+    el("areaMain").innerHTML = fmtNum(km2, 3) + ' <span class="ab-unit">كم²</span>';
+    el("areaFed").textContent = fmtNum(r.area / 4200, 1);
+    el("areaM2").textContent = fmtNum(r.area, 0);
+    el("sidesBox").hidden = false;
+    ["sd1", "sd2", "sd3", "sd4"].forEach(function (id, i) { el(id).textContent = fmtLen(r.sides[i]); });
+
+    var closeDiff = r.sides[3] - r.L2;
+    var note = el("closureNote");
+    note.hidden = false;
+    var nominalKm = (r.L1 * r.L2) / 1e6;
+    var diffPct = (r.area / r.nominal - 1) * 100;
+    var html = "المساحة محسوبة من الإحداثيات الأربعة نفسها. حاصل ضرب الضلعين = <b>" + fmtNum(nominalKm, 3) +
+      " كم²</b>، والفرق بينهما <b>" + (diffPct >= 0 ? "+" : "") + diffPct.toFixed(2) +
+      "%</b> ناتج عن انحناء سطح الأرض لا عن خطأ في الأرقام.";
+    if (Math.abs(closeDiff) > Math.max(1, r.L2 * 5e-4)) {
+      html += " والضلع الرابع (د أ) يخرج بطول <b>" + fmtLen(r.sides[3]) + "</b> بدل " + fmtLen(r.L2) +
+        " — فرق " + fmtLen(Math.abs(closeDiff)) + " بسبب تقارب خطوط الطول؛ الضلعان المُدخلان هما أ ب و ب ج.";
+    }
+    note.innerHTML = html;
+
+    var h = "";
+    for (var i = 0; i < 4; i++) {
+      var p = pts[i];
+      var lonT = dmsText(p.lon, false), latT = dmsText(p.lat, true);
+      var dec = p.lon.toFixed(7) + ", " + p.lat.toFixed(7);
+      h += '<div class="corner"><div class="corner-head"><span class="corner-badge">' + NAMES[i] +
+        '</span><span class="corner-role">' + ROLES[i] + '</span>' +
+        '<button type="button" class="copy-mini" data-copy="' + (i + 1) + '">نسخ</button></div>' +
+        '<div class="corner-line"><span class="cl-label">خط الطول</span><span class="cl-val" dir="ltr">' + lonT + '</span></div>' +
+        '<div class="corner-line"><span class="cl-label">خط العرض</span><span class="cl-val" dir="ltr">' + latT + '</span></div>' +
+        '<div class="corner-line dec"><span class="cl-label">عشري</span><span class="cl-val" dir="ltr">' + dec + '</span></div></div>';
+    }
+    el("corners").innerHTML = h;
+    el("btnCopyAll").disabled = false;
+    ["expTxt", "expCsv", "expGeo", "expKml"].forEach(function (i) { el(i).disabled = false; });
+  }
+
+  /* ---------- local plane + sketch ---------- */
+  function localXY(pts) {
+    var la = 0, lo = 0, i;
+    for (i = 0; i < pts.length; i++) { la += pts[i].lat; lo += pts[i].lon; }
+    la /= pts.length; lo /= pts.length;
+    var m = Mrad(rad(la)), n = Nrad(rad(la)) * Math.cos(rad(la));
+    var out = [];
+    for (i = 0; i < pts.length; i++) out.push({ x: rad(pts[i].lon - lo) * n, y: rad(pts[i].lat - la) * m });
+    return out;
+  }
+
+  function niceLen(m) {
+    var cand = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000];
+    for (var i = 0; i < cand.length; i++) if (cand[i] >= m) return cand[i];
+    return 200000;
+  }
+
+  function renderSketch() {
+    var box = el("sketch");
+    if (!state.pts) { box.innerHTML = ""; return; }
+    var xy = localXY(state.pts);
+    var W = Math.max(300, Math.round(box.clientWidth || 360));
+    var H = Math.max(240, Math.round(box.clientHeight || 300));
+    var pad = Math.min(W, H) * 0.2;
+    var minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity;
+    xy.forEach(function (p) { minx = Math.min(minx, p.x); maxx = Math.max(maxx, p.x); miny = Math.min(miny, p.y); maxy = Math.max(maxy, p.y); });
+    var w = Math.max(maxx - minx, 1), h = Math.max(maxy - miny, 1);
+    var sc = Math.min((W - 2 * pad) / w, (H - 2 * pad) / h);
+    var cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
+    function sx(x) { return W / 2 + (x - cx) * sc; }
+    function sy(y) { return H / 2 - (y - cy) * sc; }
+    var px = xy.map(function (p) { return { x: sx(p.x), y: sy(p.y) }; });
+    var gx = 0, gy = 0;
+    px.forEach(function (p) { gx += p.x; gy += p.y; });
+    gx /= px.length; gy /= px.length;
+
+    var poly = px.map(function (p) { return p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ");
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="مخطط شكل الرخصة">';
+    s += '<defs><pattern id="gridp" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" fill="none" stroke="#e2dccd" stroke-width="1"/></pattern></defs>';
+    s += '<rect width="' + W + '" height="' + H + '" fill="#f7f4ee"/><rect width="' + W + '" height="' + H + '" fill="url(#gridp)"/>';
+    s += '<polygon points="' + poly + '" fill="rgba(201,154,60,.20)" stroke="#a87d24" stroke-width="2.5" stroke-linejoin="round"/>';
+
+    // corners
+    for (var i = 0; i < px.length; i++) {
+      var dx = px[i].x - gx, dy = px[i].y - gy, dl = Math.max(Math.hypot(dx, dy), 1);
+      var lx = px[i].x + dx / dl * 22, ly = px[i].y + dy / dl * 22;
+      s += '<circle cx="' + px[i].x.toFixed(1) + '" cy="' + px[i].y.toFixed(1) + '" r="5.5" fill="' + (i === 0 ? "#c99a3c" : "#103038") + '" stroke="#fff" stroke-width="2"/>';
+      s += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 6).toFixed(1) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-size="16" font-weight="800" fill="#13242c">' + NAMES[i] + '</text>';
+    }
+
+    // side labels
+    var labels = ["أ ب", "ب ج", "ج د", "د أ"];
+    for (var j = 0; j < 4; j++) {
+      var a = px[j], b = px[(j + 1) % 4];
+      var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      var ddx = mx - gx, ddy = my - gy, ddl = Math.max(Math.hypot(ddx, ddy), 1);
+      var tx = mx + ddx / ddl * 26, ty = my + ddy / ddl * 26;
+      var len = state.res ? state.res.sides[j] : 0;
+      var txt = labels[j] + " " + (len >= 1000 ? (len / 1000).toFixed(2) + " كم" : len.toFixed(0) + " م");
+      var bw = Math.max(78, txt.length * 7.6 + 14);
+      tx = Math.min(Math.max(tx, bw / 2 + 4), W - bw / 2 - 4);
+      ty = Math.min(Math.max(ty, 14), H - 8);
+      s += '<rect x="' + (tx - bw / 2).toFixed(1) + '" y="' + (ty - 12).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="24" rx="12" fill="#fff" stroke="#e4ddcf"/>';
+      s += '<text x="' + tx.toFixed(1) + '" y="' + (ty + 4.5).toFixed(1) + '" text-anchor="middle" font-family="Tajawal,sans-serif" font-size="12.5" font-weight="700" fill="#41545c">' + txt + '</text>';
+    }
+
+    // north arrow
+    s += '<g transform="translate(' + (W - 34) + ',40)"><path d="M0 -17 L7 6 L0 1.5 L-7 6 Z" fill="#103038"/><text x="0" y="22" text-anchor="middle" font-family="Cairo,sans-serif" font-size="11" font-weight="800" fill="#103038">شمال</text></g>';
+
+    // scale bar (fits inside ~110 px)
+    var bar = 1;
+    var cand = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
+    for (var q = 0; q < cand.length; q++) { if (cand[q] * sc <= 110) bar = cand[q]; }
+    var barPx = Math.max(bar * sc, 24);
+    s += '<g transform="translate(16,' + (H - 20) + ')"><rect x="0" y="0" width="' + barPx.toFixed(1) + '" height="5" fill="#103038"/>' +
+      '<rect x="0" y="0" width="' + (barPx / 2).toFixed(1) + '" height="5" fill="#c99a3c"/>' +
+      '<text x="' + (barPx / 2).toFixed(1) + '" y="-7" text-anchor="middle" font-family="Tajawal,sans-serif" font-size="11" font-weight="700" fill="#5c6d75">' +
+      (bar >= 1000 ? (bar / 1000) + " كم" : bar + " م") + '</text></g>';
+    s += '</svg>';
+    box.innerHTML = s;
+  }
+
+  /* ---------- map ---------- */
+  function showMode(mode) {
+    state.mode = mode;
+    var isMap = mode === "map";
+    el("tabMap").setAttribute("aria-pressed", isMap ? "true" : "false");
+    el("tabSketch").setAttribute("aria-pressed", isMap ? "false" : "true");
+    el("map").hidden = !isMap;
+    el("sketch").hidden = isMap;
+    el("mapNote").textContent = isMap
+      ? "الخريطة تُحمَّل من OpenStreetMap. لو تعذّر تحميلها (شبكة ضعيفة أو بلا إنترنت) يظهر المخطط الهندسي بدلًا منها ويعمل التصدير كما هو."
+      : "مخطط الشكل مرسوم داخل الصفحة بالأبعاد والاتجاه، ويعمل بلا إنترنت.";
+    if (!isMap) renderSketch();
+  }
+
+  function fallbackToSketch() {
+    if (state.mode === "sketch") return;
+    showMode("sketch");
+    el("mapNote").textContent = "تعذّر تحميل بلاطات الخريطة (الشبكة غير متاحة الآن)، فالمعروض مخطط الشكل بالأبعاد والاتجاه. كل الأرقام والتصدير يعملان كما هما.";
+  }
+
+  function drawMap() {
+    if (!state.pts) return;
+    el("mapEmpty").hidden = true;
+    if (state.mode === "sketch" || !window.L) { renderSketch(); return; }
+    var pts = state.pts;
+    el("map").hidden = false;
+    if (!state.map) {
+      state.map = L.map("map", { scrollWheelZoom: false, zoomControl: true });
+      state.layer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+      });
+      state.layer.on("tileload", function () { state.tiles++; });
+      state.layer.on("tileerror", function () { state.tileErr++; if (state.tiles === 0 && state.tileErr >= 3) fallbackToSketch(); });
+      state.layer.addTo(state.map);
+      setTimeout(function () { if (state.tiles === 0) fallbackToSketch(); }, 8000);
+      state.group = L.layerGroup().addTo(state.map);
+    }
+    var g = state.group;
+    g.clearLayers();
+    var latlngs = pts.map(function (p) { return [p.lat, p.lon]; });
+    L.polygon(latlngs, { color: "#a87d24", weight: 3, fillColor: "#c99a3c", fillOpacity: 0.18 }).addTo(g);
+    for (var i = 0; i < latlngs.length; i++) {
+      var icon = L.divIcon({
+        className: "", iconSize: [30, 30], iconAnchor: [15, 15],
+        html: '<div style="width:30px;height:30px;border-radius:50%;background:' + (i === 0 ? "#c99a3c" : "#103038") +
+          ';color:' + (i === 0 ? "#1d1a0e" : "#fff") + ';display:grid;place-items:center;font-family:Cairo,sans-serif;font-weight:800;font-size:14px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)">' + NAMES[i] + '</div>'
+      });
+      L.marker(latlngs[i], { icon: icon, title: NAMES[i] }).addTo(g);
+    }
+    state.map.fitBounds(L.latLngBounds(latlngs).pad(0.25), { animate: false });
+    setTimeout(function () { if (state.map) state.map.invalidateSize(); }, 60);
+  }
+
+  /* ---------- text output ---------- */
+  function reportText() {
+    if (!state.res) return "";
+    var r = state.res, pts = state.pts;
+    var d = new Date();
+    var stamp = d.getFullYear() + "-" + pad(d.getMonth() + 1, 2) + "-" + pad(d.getDate(), 2) + " " + pad(d.getHours(), 2) + ":" + pad(d.getMinutes(), 2);
+    var L = [];
+    L.push("حاسبة إحداثيات أركان الرخصة — محمد محفوظ");
+    if (r.name) L.push("المنجم / الرخصة: " + r.name);
+    L.push("تاريخ الحساب: " + stamp);
+    L.push("زاوية الانحراف: " + r.angle + "° (من الشمال، مع عقارب الساعة)");
+    L.push("الضلع أ ب: " + fmtLen(r.L1) + "   |   الضلع ب ج: " + fmtLen(r.L2));
+    L.push("المساحة: " + fmtNum(r.area / 1e6, 3) + " كم²  =  " + fmtNum(r.area / 4200, 1) + " فدان");
+    L.push("نظام الإحداثيات: WGS84");
+    L.push("");
+    L.push("الأركان:");
+    for (var i = 0; i < 4; i++) {
+      L.push(NAMES[i] + "  خط الطول " + dmsText(pts[i].lon, false) + "  |  خط العرض " + dmsText(pts[i].lat, true) +
+        "  |  " + pts[i].lon.toFixed(7) + ", " + pts[i].lat.toFixed(7));
+    }
+    L.push("");
+    L.push("الأضلاع المقاسة: أ ب " + fmtLen(r.sides[0]) + " | ب ج " + fmtLen(r.sides[1]) + " | ج د " + fmtLen(r.sides[2]) + " | د أ " + fmtLen(r.sides[3]));
+    return L.join("\n");
+  }
+
+  function csvText() {
+    if (!state.res) return "";
+    var r = state.res, pts = state.pts;
+    var rows = [["corner", "lon_dms", "lat_dms", "lon_dec", "lat_dec", "mine", "area_km2"]];
+    for (var i = 0; i < 4; i++) {
+      rows.push([NAMES[i], dmsText(pts[i].lon, false), dmsText(pts[i].lat, true), pts[i].lon.toFixed(7), pts[i].lat.toFixed(7),
+        (r.name || "").replace(/"/g, "'"), (r.area / 1e6).toFixed(4)]);
+    }
+    return rows.map(function (row) {
+      return row.map(function (c) { return '"' + String(c) + '"'; }).join(",");
+    }).join("\r\n");
+  }
+
+  function geoJsonText() {
+    if (!state.res) return "";
+    var r = state.res, ring = state.pts.map(function (p) { return [+p.lon.toFixed(7), +p.lat.toFixed(7)]; });
+    ring.push(ring[0]);
+    var obj = {
+      type: "FeatureCollection",
+      features: [{
+        type: "Feature",
+        properties: {
+          name: r.name || "Mining concession", angle_deg: r.angle,
+          side_ab_m: Math.round(r.L1 * 1000) / 1000, side_bc_m: Math.round(r.L2 * 1000) / 1000,
+          area_m2: Math.round(r.area), area_km2: Math.round(r.area / 100) / 1e4, crs: "WGS84"
+        },
+        geometry: { type: "Polygon", coordinates: [ring] }
+      }]
+    };
+    return JSON.stringify(obj, null, 2);
+  }
+
+  function kmlText() {
+    if (!state.res) return "";
+    var r = state.res, pts = state.pts;
+    var coords = pts.map(function (p) { return p.lon.toFixed(7) + "," + p.lat.toFixed(7) + ",0"; });
+    coords.push(coords[0]);
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document>\n  <name>' +
+      (r.name || "Mining concession") + '</name>\n  <Placemark>\n    <name>' + (r.name || "Mining concession") +
+      '</name>\n    <description>المساحة: ' + fmtNum(r.area / 1e6, 3) + ' كم²</description>\n    <Style>\n      <LineStyle><color>ff2a8ba8</color><width>3</width></LineStyle>\n      <PolyStyle><color>4c3c9ac9</color></PolyStyle>\n    </Style>\n    <Polygon><outerBoundaryIs><LinearRing><coordinates>\n      ' +
+      coords.join("\n      ") + '\n    </coordinates></LinearRing></outerBoundaryIs></Polygon>\n  </Placemark>\n</Document>\n</kml>';
+  }
+
+  function download(name, text, mime) {
+    try {
+      var blob = new Blob(["\ufeff" + text], { type: mime + ";charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+    } catch (e) {
+      status("تعذّر تنزيل الملف من هذا المتصفح. استخدم زر «نسخ الكل» بدلًا منه.", "err");
+    }
+  }
+  function stampName(ext) {
+    var d = new Date();
+    return "coordinates-" + d.getFullYear() + pad(d.getMonth() + 1, 2) + pad(d.getDate(), 2) + "." + ext;
+  }
+
+  function copyText(txt, btn) {
+    function done() {
+      if (!btn) return;
+      var old = btn.getAttribute("data-old") || btn.textContent;
+      btn.setAttribute("data-old", old);
+      btn.classList.add("done"); btn.textContent = "تم النسخ";
+      setTimeout(function () { btn.classList.remove("done"); btn.textContent = old; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = txt; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { status("تعذّر النسخ من هذا المتصفح. حدّد النص وانسخه يدويًا.", "err"); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(txt).then(done).catch(fallback);
+    } else fallback();
+  }
+
+  /* ---------- wiring ---------- */
+  var timer = null;
+  function schedule() { clearTimeout(timer); timer = setTimeout(compute, 180); }
+
+  ["lonDeg", "lonMin", "lonSec", "latDeg", "latMin", "latSec", "angle", "side1", "side2"].forEach(function (id) {
+    el(id).addEventListener("input", schedule);
+  });
+  ["lonHemi", "latHemi"].forEach(function (id) { el(id).addEventListener("change", schedule); });
+  el("mineName").addEventListener("input", function () { if (state.res) { state.res.name = el("mineName").value.trim(); } });
+
+  function setUnit(u) {
+    state.unit = u;
+    el("unitKm").setAttribute("aria-pressed", u === "km" ? "true" : "false");
+    el("unitM").setAttribute("aria-pressed", u === "m" ? "true" : "false");
+    compute();
+  }
+  el("unitKm").addEventListener("click", function () { setUnit("km"); });
+  el("unitM").addEventListener("click", function () { setUnit("m"); });
+
+  el("btnDemo").addEventListener("click", function () {
+    el("mineName").value = "منجم فوسفات — مثال";
+    el("lonDeg").value = 29; el("lonMin").value = 37; el("lonSec").value = 0; el("lonHemi").value = "E";
+    el("latDeg").value = 25; el("latMin").value = 23; el("latSec").value = 0; el("latHemi").value = "N";
+    el("angle").value = 12; el("side1").value = 3; el("side2").value = 2;
+    setUnit("km");
+    status("");
+  });
+
+  el("btnClear").addEventListener("click", function () {
+    ["mineName", "lonDeg", "lonMin", "lonSec", "latDeg", "latMin", "latSec", "angle", "side1", "side2"].forEach(function (id) { el(id).value = ""; });
+    el("lonHemi").value = "E"; el("latHemi").value = "N";
+    setErr("errLon", ""); setErr("errLat", ""); setErr("errAngle", ""); setErr("errSide1", ""); setErr("errSide2", "");
+    status(""); clearResult();
+  });
+
+  el("tabMap").addEventListener("click", function () { showMode("map"); drawMap(); });
+  el("tabSketch").addEventListener("click", function () { showMode("sketch"); renderSketch(); });
+
+  el("btnCopyAll").addEventListener("click", function () { copyText(reportText(), el("btnCopyAll")); });
+  el("corners").addEventListener("click", function (ev) {
+    var b = ev.target.closest(".copy-mini");
+    if (!b || !state.pts) return;
+    var i = parseInt(b.getAttribute("data-copy"), 10) - 1, p = state.pts[i];
+    copyText(NAMES[i] + "  " + dmsText(p.lon, false) + "  |  " + dmsText(p.lat, true) + "  |  " + p.lon.toFixed(7) + ", " + p.lat.toFixed(7), b);
+  });
+
+  el("expTxt").addEventListener("click", function () { download(stampName("txt"), reportText(), "text/plain"); });
+  el("expCsv").addEventListener("click", function () { download(stampName("csv"), csvText(), "text/csv"); });
+  el("expGeo").addEventListener("click", function () { download(stampName("geojson"), geoJsonText(), "application/geo+json"); });
+  el("expKml").addEventListener("click", function () { download(stampName("kml"), kmlText(), "application/vnd.google-earth.kml+xml"); });
+
+  window.addEventListener("resize", function () {
+    if (state.mode === "map" && state.map) state.map.invalidateSize();
+    else if (state.mode === "sketch" && state.pts) renderSketch();
+  });
+
+  compute();
+  showMode("map");
+})();
+</script>
+</body>
+</html>
