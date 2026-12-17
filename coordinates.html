@@ -15,6 +15,8 @@
 <meta property="og:url" content="https://mah7ouz.github.io/mahfouz-geo/coordinates.html">
 <meta property="og:locale" content="ar_AR">
 <meta name="theme-color" content="#0b1b22">
+<link rel="manifest" href="coordinates.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
@@ -141,6 +143,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .side-row span:first-child{color:var(--muted);font-weight:700}
 .side-row span:last-child{direction:ltr;font-variant-numeric:tabular-nums;font-weight:700}
 .note{font-size:.84rem;color:var(--muted);background:#fbf9f4;border:1px dashed var(--line);border-radius:var(--radius-sm);padding:11px 14px;margin-top:14px;line-height:1.75}
+.fine-print{font-size:.79rem;color:var(--muted);line-height:1.7;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
 
 /* map */
 .map-card{margin-top:26px}
@@ -350,6 +353,7 @@ details.how b{color:var(--ink)}
           </div>
 
           <div class="note" id="closureNote" hidden></div>
+          <p class="fine-print" id="disclaimerNote" hidden>نتيجة أولية بنظام WGS84 محسوبة من نقطة البداية والزوايا والأطوال المُدخلة. ليست حدًّا مساحيًا رسميًا، ولا تُغني عن مرجع الترخيص أو سجلات الرفع المساحي أو مراجعة الجهة المختصة، ولا تشمل خطأ المساحة الميدانية.</p>
           <div class="note" id="emptyNote">املأ بيانات ركن البداية والزاوية والضلعين، وستظهر الأركان الأربعة هنا مباشرة أثناء الكتابة.</div>
         </div>
 
@@ -451,6 +455,10 @@ details.how b{color:var(--ink)}
 <script>
 (function () {
   "use strict";
+
+  /* ---------- scope note (shown under the results and carried in every export) ---------- */
+  var DISCLAIMER = "نتيجة أولية بنظام WGS84 محسوبة من نقطة البداية والزوايا والأطوال المُدخلة. ليست حدًّا مساحيًا رسميًا، ولا تُغني عن مرجع الترخيص أو سجلات الرفع المساحي أو مراجعة الجهة المختصة، ولا تشمل خطأ المساحة الميدانية.";
+  var DISCLAIMER_LINE = "ملاحظة: " + DISCLAIMER;
 
   /* ---------- header / nav ---------- */
   var header = document.querySelector(".site-header");
@@ -648,7 +656,7 @@ details.how b{color:var(--ink)}
     state.pts = null; state.res = null;
     el("areaMain").textContent = "—"; el("areaFed").textContent = "—"; el("areaM2").textContent = "—";
     el("corners").innerHTML = ""; el("sidesBox").hidden = true;
-    el("closureNote").hidden = true; el("emptyNote").hidden = false;
+    el("closureNote").hidden = true; el("disclaimerNote").hidden = true; el("emptyNote").hidden = false;
     el("btnCopyAll").disabled = true;
     ["expTxt", "expCsv", "expGeo", "expKml"].forEach(function (i) { el(i).disabled = true; });
     if (state.layer) { state.layer.clearLayers(); }
@@ -682,6 +690,7 @@ details.how b{color:var(--ink)}
         " — فرق " + fmtLen(Math.abs(closeDiff)) + " بسبب تقارب خطوط الطول؛ الضلعان المُدخلان هما أ ب و ب ج.";
     }
     note.innerHTML = html;
+    el("disclaimerNote").hidden = false;
 
     var h = "";
     for (var i = 0; i < 4; i++) {
@@ -842,6 +851,8 @@ details.how b{color:var(--ink)}
     var d = new Date();
     var stamp = d.getFullYear() + "-" + pad(d.getMonth() + 1, 2) + "-" + pad(d.getDate(), 2) + " " + pad(d.getHours(), 2) + ":" + pad(d.getMinutes(), 2);
     var L = [];
+    L.push(DISCLAIMER_LINE);
+    L.push("");
     L.push("حاسبة إحداثيات أركان الرخصة — محمد محفوظ");
     if (r.name) L.push("المنجم / الرخصة: " + r.name);
     L.push("تاريخ الحساب: " + stamp);
@@ -863,7 +874,7 @@ details.how b{color:var(--ink)}
   function csvText() {
     if (!state.res) return "";
     var r = state.res, pts = state.pts;
-    var rows = [["corner", "lon_dms", "lat_dms", "lon_dec", "lat_dec", "mine", "area_km2"]];
+    var rows = [[DISCLAIMER_LINE], ["corner", "lon_dms", "lat_dms", "lon_dec", "lat_dec", "mine", "area_km2"]];
     for (var i = 0; i < 4; i++) {
       rows.push([NAMES[i], dmsText(pts[i].lon, false), dmsText(pts[i].lat, true), pts[i].lon.toFixed(7), pts[i].lat.toFixed(7),
         (r.name || "").replace(/"/g, "'"), (r.area / 1e6).toFixed(4)]);
@@ -879,12 +890,14 @@ details.how b{color:var(--ink)}
     ring.push(ring[0]);
     var obj = {
       type: "FeatureCollection",
+      note: DISCLAIMER,
       features: [{
         type: "Feature",
         properties: {
           name: r.name || "Mining concession", angle_deg: r.angle,
           side_ab_m: Math.round(r.L1 * 1000) / 1000, side_bc_m: Math.round(r.L2 * 1000) / 1000,
-          area_m2: Math.round(r.area), area_km2: Math.round(r.area / 100) / 1e4, crs: "WGS84"
+          area_m2: Math.round(r.area), area_km2: Math.round(r.area / 100) / 1e4, crs: "WGS84",
+          note: DISCLAIMER
         },
         geometry: { type: "Polygon", coordinates: [ring] }
       }]
@@ -898,7 +911,7 @@ details.how b{color:var(--ink)}
     var coords = pts.map(function (p) { return p.lon.toFixed(7) + "," + p.lat.toFixed(7) + ",0"; });
     coords.push(coords[0]);
     return '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document>\n  <name>' +
-      (r.name || "Mining concession") + '</name>\n  <Placemark>\n    <name>' + (r.name || "Mining concession") +
+      (r.name || "Mining concession") + '</name>\n  <description>' + DISCLAIMER_LINE + '</description>\n  <Placemark>\n    <name>' + (r.name || "Mining concession") +
       '</name>\n    <description>المساحة: ' + fmtNum(r.area / 1e6, 3) + ' كم²</description>\n    <Style>\n      <LineStyle><color>ff2a8ba8</color><width>3</width></LineStyle>\n      <PolyStyle><color>4c3c9ac9</color></PolyStyle>\n    </Style>\n    <Polygon><outerBoundaryIs><LinearRing><coordinates>\n      ' +
       coords.join("\n      ") + '\n    </coordinates></LinearRing></outerBoundaryIs></Polygon>\n  </Placemark>\n</Document>\n</kml>';
   }
@@ -996,6 +1009,13 @@ details.how b{color:var(--ink)}
     if (state.mode === "map" && state.map) state.map.invalidateSize();
     else if (state.mode === "sketch" && state.pts) renderSketch();
   });
+
+  /* ---------- installable / offline ---------- */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("coordinates-sw.js", { scope: "./coordinates" }).catch(function () { });
+    });
+  }
 
   compute();
   showMode("map");
