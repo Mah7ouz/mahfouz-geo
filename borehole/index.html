@@ -1139,6 +1139,26 @@ input[type=date]{width:100%;padding:11px 13px;border:1.5px solid var(--line);bor
 .btn-export{width:auto;flex:none;padding:0 18px;font-size:.9rem;gap:6px;border-radius:14px}
 .btn-export svg{width:17px;height:17px}
 
+/* map network switch */
+.switch-row{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;margin:12px 0 10px;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.switch-row .sw-label{flex:1;font-weight:600;font-size:.95rem;color:var(--ink)}
+.switch-row input{position:absolute;opacity:0;pointer-events:none}
+.switch-row .sw-track{
+  flex:none;width:50px;height:30px;border-radius:15px;background:#cfc9bd;position:relative;
+  transition:background .18s ease;box-shadow:inset 0 1px 2px rgba(0,0,0,.12);
+}
+.switch-row .sw-track::after{
+  content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;
+  background:#fff;transition:transform .18s ease;box-shadow:0 1px 3px rgba(0,0,0,.25);
+}
+.switch-row input:checked + .sw-track{background:var(--accent)}
+.switch-row input:checked + .sw-track::after{transform:translateX(20px)}
+.switch-row input:focus-visible + .sw-track{outline:2px solid var(--accent);outline-offset:2px}
+
 </style>
 </head>
 <body>
@@ -1311,6 +1331,19 @@ input[type=date]{width:100%;padding:11px 13px;border:1.5px solid var(--line);bor
       <div class="panel">
         <div class="panel-head">
           <span class="ph-num">٥</span>
+          <h2>الخريطة</h2>
+        </div>
+        <label class="switch-row" for="swOnlineMaps">
+          <span class="sw-label">خرائط الإنترنت</span>
+          <input type="checkbox" id="swOnlineMaps" checked>
+          <i class="sw-track" aria-hidden="true"></i>
+        </label>
+        <p class="fine" id="mapSwitchHint">لما يكون شغال، صور الخريطة بتيجي من سيرفرات OpenStreetMap، وده بيوضح للموقع المنطقة اللي بتشوفها. بيانات الأبار نفسها — الأعماق والتحاليل والأسماء — مبتتبعتش لأي مكان. لما تقفله، التطبيق يستخدم الخريطة المرسومة ومبيعملش أي طلب على الإنترنت.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="ph-num">٦</span>
           <h2>البيانات على الجهاز</h2>
         </div>
         <div class="kv" id="storageKv"></div>
@@ -1320,7 +1353,7 @@ input[type=date]{width:100%;padding:11px 13px;border:1.5px solid var(--line);bor
 
       <div class="panel">
         <div class="panel-head">
-          <span class="ph-num">٦</span>
+          <span class="ph-num">٧</span>
           <h2>عن التطبيق</h2>
         </div>
         <p class="muted">سجل أبار الحفر — تسجيل من الموبايل، خريطة، عرض 3D، وتصدير إكسيل. يعمل بدون إنترنت بالكامل.</p>
@@ -1549,6 +1582,11 @@ const DEFAULT_ELEMENTS = [
   { id: 'cl', name: 'Cl', unit: '%' },
   { id: 'f', name: 'F', unit: '%' }
 ];
+/* network map tiles: on by default, the user's choice is stored and honoured at boot */
+let ONLINE_MAPS = true;
+function onlineMaps() { return ONLINE_MAPS !== false; }
+function setOnlineMaps(v) { ONLINE_MAPS = !!v; }
+
 let ELEMENTS = DEFAULT_ELEMENTS.slice();
 let PRIMARY_ELEMENT = 'p2o5';
 
@@ -2224,24 +2262,40 @@ const MapView = {
     this.osm.on('tileload', () => { this.fails = 0; this.showTiles(); });
     L.control.scale({ imperial: false, position: 'bottomleft', maxWidth: 110 }).addTo(map);
 
-    if (navigator.onLine) this.osm.addTo(map);
-    else this.hideTiles();
-    window.addEventListener('online', () => { this.fails = 0; if (!this.map.hasLayer(this.osm)) this.osm.addTo(this.map); this.osm.redraw(); });
-    window.addEventListener('offline', () => this.hideTiles());
+    if (navigator.onLine && onlineMaps()) this.osm.addTo(map);
+    else this.hideTiles(onlineMaps() ? 'offline' : 'setting');
+    window.addEventListener('online', () => { this.fails = 0; this.setTiles(onlineMaps()); });
+    window.addEventListener('offline', () => this.hideTiles('offline'));
 
     this.layer = L.layerGroup().addTo(map);
     this.redraw();
   },
 
-  hideTiles() {
-    if (this.osm && this.map.hasLayer(this.osm)) this.map.removeLayer(this.osm);
+  /* the single switch that decides whether this app ever talks to a map server */
+  setTiles(on) {
+    if (!this.map) return;
+    if (on && navigator.onLine) {
+      this.fails = 0;
+      if (!this.map.hasLayer(this.osm)) this.osm.addTo(this.map);
+      this.osm.redraw();
+      this.showTiles();
+    } else {
+      this.hideTiles(on ? 'offline' : 'setting');
+    }
+  },
+
+  hideTiles(reason) {
+    if (this.osm && this.map && this.map.hasLayer(this.osm)) this.map.removeLayer(this.osm);
     if (!this.noteShown) {
       this.noteShown = true;
       const note = document.getElementById('mapNote');
       if (note) {
+        const msg = reason === 'setting'
+          ? 'خرائط الإنترنت مقفولة من الإعدادات — الخريطة المرسومة شغالة: شبكة الإحداثيات، مقياس الرسم، ومواقع الأبار الحقيقية. مفيش أي طلب بيتعمل على النت.'
+          : 'مفيش إنترنت دلوقتي — الخريطة المرسومة شغالة: شبكة الإحداثيات، مقياس الرسم، ومواقع الأبار الحقيقية.';
         note.hidden = false;
         note.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>' +
-          '<div>مفيش إنترنت دلوقتي — الخريطة المرسومة شغالة: شبكة الإحداثيات، مقياس الرسم، ومواقع الأبار الحقيقية.</div>';
+          '<div>' + msg + '</div>';
       }
     }
   },
@@ -3530,8 +3584,8 @@ function renderData() {
   $('#storageKv').innerHTML =
     '<dt>عدد الأبار</dt><dd>' + n + '</dd>' +
     '<dt>عدد الطبقات</dt><dd>' + ivs + '</dd>' +
-    '<dt>حجم البيانات</dt><dd>' + (bytes > 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB') + '</dd>' +
-    '<dt>آخر تعديل</dt><dd>' + (last ? new Date(last).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) : '—') + '</dd>';
+    '<dt>حجم البيانات</dt><dd><span dir="ltr">' + (bytes > 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB') + '</span></dd>' +
+    '<dt>آخر تعديل</dt><dd><span dir="ltr">' + (last ? new Date(last).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '—') + '</span></dd>';
   $('#crsSel').value = State.crs.type;
   $('#zoneSel').value = State.crs.zone == null ? '' : String(State.crs.zone);
   $('#hemiSel').value = State.crs.hemi;
@@ -3693,6 +3747,18 @@ function wireSettingsPanels() {
       }
     });
     els.addEventListener('change', e => { if (e.target.matches('input')) saveElementsFromPanel(); });
+
+    const swMaps = document.getElementById('swOnlineMaps');
+    if (swMaps) {
+      swMaps.checked = onlineMaps();
+      swMaps.addEventListener('change', async () => {
+        const on = !!swMaps.checked;
+        setOnlineMaps(on);
+        await DB.setMeta('onlineMaps', on);
+        if (typeof MapView !== 'undefined' && MapView.map) MapView.setTiles(on);
+        toast(on ? 'خرائط الإنترنت شغالة' : 'خرائط الإنترنت مقفولة — مفيش طلبات على النت');
+      });
+    }
     els.addEventListener('click', e => {
       const del = e.target.closest('[data-del-el]');
       if (!del) return;
@@ -3745,6 +3811,8 @@ async function boot() {
   wireSettingsPanels();
   wireSheetClose();
   try {
+    const mapsPref = await DB.getMeta('onlineMaps');
+    setOnlineMaps(mapsPref === null || mapsPref === undefined ? true : !!mapsPref);
     const crs = await DB.getMeta('crs');
     if (crs && crs.type) State.crs = Object.assign(State.crs, crs);
     const pf = await DB.getMeta('posFormat');
