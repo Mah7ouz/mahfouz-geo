@@ -159,11 +159,37 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .map-note{font-size:.8rem;color:var(--muted);margin-top:8px}
 
 /* export */
-.exp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.exp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 .exp-btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border:1.5px solid var(--line);border-radius:var(--radius-sm);background:#fff;cursor:pointer;font-family:var(--font-head);font-weight:700;font-size:.86rem;color:var(--ink);transition:transform .2s,border-color .2s,background .2s}
 .exp-btn:hover{transform:translateY(-3px);border-color:var(--accent);background:var(--accent-soft)}
 .exp-btn svg{width:22px;height:22px;color:var(--accent-strong)}
 .exp-btn small{font-family:var(--font-body);font-weight:400;color:var(--muted);font-size:.72rem}
+
+/* ---------- print sheet (A4 report) ---------- */
+#printSheet{display:none}
+@media print{
+  @page{size:A4 portrait;margin:15mm 14mm}
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  body>*:not(#printSheet){display:none!important}
+  #printSheet{display:block!important;color:#000;background:#fff;font-family:Tajawal,Cairo,sans-serif;font-size:10.5pt;line-height:1.5}
+  #printSheet *{color:#000!important;background:transparent!important;box-shadow:none!important}
+  #printSheet .ps-head{border-bottom:1.5pt solid #000;padding-bottom:1.6mm;margin-bottom:2.4mm}
+  #printSheet h1{font-family:Cairo,sans-serif;font-size:14.5pt;font-weight:800;margin:0 0 .8mm;line-height:1.3}
+  #printSheet .ps-sub{font-size:9.5pt;margin:0}
+  #printSheet .ps-name{font-size:10.5pt;font-weight:700;margin:1mm 0 0}
+  #printSheet h2{font-family:Cairo,sans-serif;font-size:10.5pt;font-weight:800;margin:2.2mm 0 .8mm;border-bottom:.6pt solid #666;padding-bottom:.5mm}
+  #printSheet table{width:100%;border-collapse:collapse;font-size:9pt}
+  #printSheet th,#printSheet td{border:.6pt solid #555;padding:.8mm 2mm;text-align:start;vertical-align:top}
+  #printSheet thead{display:table-header-group}
+  #printSheet tr,#printSheet .ps-block,#printSheet .ps-note{break-inside:avoid;page-break-inside:avoid}
+  #printSheet .ps-fig{width:132mm;max-width:100%;margin:1.2mm auto 0;padding:0;border:.6pt solid #555;overflow:hidden}
+  #printSheet .ps-fig svg{width:100%;height:auto;display:block}
+  #printSheet .ps-note{border:.6pt solid #555;padding:1.6mm 2mm;margin-top:2mm;font-size:9pt;line-height:1.5}
+  #printSheet .ps-note p{margin:0 0 1mm}
+  #printSheet .ps-note p:last-child{margin:0}
+  #printSheet .ps-foot{margin-top:2.5mm;padding-top:1.2mm;border-top:.6pt solid #999;font-size:8pt}
+  #printSheet .num{direction:ltr;unicode-bidi:embed;font-variant-numeric:tabular-nums}
+}
 
 /* how it works */
 details.how{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 22px;margin-top:26px}
@@ -338,7 +364,6 @@ details.how b{color:var(--ink)}
             <div class="ab-label">مساحة الرخصة</div>
             <div class="ab-main" id="areaMain">—</div>
             <div class="ab-alt">
-              <span>بالفدان: <b id="areaFed">—</b></span>
               <span>بالمتر المربع: <b id="areaM2">—</b></span>
             </div>
           </div>
@@ -396,8 +421,12 @@ details.how b{color:var(--ink)}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg>
               فتح في Google Earth <small>KML</small>
             </button>
+            <button type="button" class="exp-btn" id="expPrint">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 17h10v4H7z"/></svg>
+              طباعة أو حفظ PDF <small>A4</small>
+            </button>
           </div>
-      <div class="note" style="margin-top:14px">ملفات GeoJSON وKML تُفتح مباشرة في QGIS وGoogle Earth وArcGIS، وتصلح للرفع على أي جهاز GPS. ملف CSV يصلح لفتحه في Excel.</div>
+      <div class="note" style="margin-top:14px">ملفات GeoJSON وKML تُفتح مباشرة في QGIS وGoogle Earth وArcGIS، وتصلح للرفع على أي جهاز GPS. ملف CSV يصلح لفتحه في Excel. وزر الطباعة ينتج ورقة A4 جاهزة للطباعة أو الحفظ PDF من نافذة الطباعة.</div>
     </div>
 
     <details class="how">
@@ -554,6 +583,7 @@ details.how b{color:var(--ink)}
     return { d: d, m: m, s: s };
   }
   function pad(n, w) { var t = String(n); while (t.length < w) t = "0" + t; return t; }
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function dmsText(v, isLat) {
     var p = dmsParts(v), h = isLat ? (v < 0 ? "S" : "N") : (v < 0 ? "W" : "E");
     var sec = (p.s < 10 ? "0" : "") + p.s.toFixed(2);
@@ -654,11 +684,11 @@ details.how b{color:var(--ink)}
 
   function clearResult() {
     state.pts = null; state.res = null;
-    el("areaMain").textContent = "—"; el("areaFed").textContent = "—"; el("areaM2").textContent = "—";
+    el("areaMain").textContent = "—"; el("areaM2").textContent = "—";
     el("corners").innerHTML = ""; el("sidesBox").hidden = true;
     el("closureNote").hidden = true; el("disclaimerNote").hidden = true; el("emptyNote").hidden = false;
     el("btnCopyAll").disabled = true;
-    ["expTxt", "expCsv", "expGeo", "expKml"].forEach(function (i) { el(i).disabled = true; });
+    ["expTxt", "expCsv", "expGeo", "expKml", "expPrint"].forEach(function (i) { el(i).disabled = true; });
     if (state.layer) { state.layer.clearLayers(); }
     el("sketch").innerHTML = "";
     el("mapEmpty").hidden = false;
@@ -672,7 +702,6 @@ details.how b{color:var(--ink)}
     el("emptyNote").hidden = true;
     var km2 = r.area / 1e6;
     el("areaMain").innerHTML = fmtNum(km2, 3) + ' <span class="ab-unit">كم²</span>';
-    el("areaFed").textContent = fmtNum(r.area / 4200, 1);
     el("areaM2").textContent = fmtNum(r.area, 0);
     el("sidesBox").hidden = false;
     ["sd1", "sd2", "sd3", "sd4"].forEach(function (id, i) { el(id).textContent = fmtLen(r.sides[i]); });
@@ -706,7 +735,7 @@ details.how b{color:var(--ink)}
     }
     el("corners").innerHTML = h;
     el("btnCopyAll").disabled = false;
-    ["expTxt", "expCsv", "expGeo", "expKml"].forEach(function (i) { el(i).disabled = false; });
+    ["expTxt", "expCsv", "expGeo", "expKml", "expPrint"].forEach(function (i) { el(i).disabled = false; });
   }
 
   /* ---------- local plane + sketch ---------- */
@@ -726,12 +755,12 @@ details.how b{color:var(--ink)}
     return 200000;
   }
 
-  function renderSketch() {
+  function renderSketch(fw, fh) {
     var box = el("sketch");
     if (!state.pts) { box.innerHTML = ""; return; }
     var xy = localXY(state.pts);
-    var W = Math.max(300, Math.round(box.clientWidth || 360));
-    var H = Math.max(240, Math.round(box.clientHeight || 300));
+    var W = fw || Math.max(300, Math.round(box.clientWidth || 360));
+    var H = fh || Math.max(240, Math.round(box.clientHeight || 300));
     var pad = Math.min(W, H) * 0.2;
     var minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity;
     xy.forEach(function (p) { minx = Math.min(minx, p.x); maxx = Math.max(maxx, p.x); miny = Math.min(miny, p.y); maxy = Math.max(maxy, p.y); });
@@ -858,7 +887,7 @@ details.how b{color:var(--ink)}
     L.push("تاريخ الحساب: " + stamp);
     L.push("زاوية الانحراف: " + r.angle + "° (من الشمال، مع عقارب الساعة)");
     L.push("الضلع أ ب: " + fmtLen(r.L1) + "   |   الضلع ب ج: " + fmtLen(r.L2));
-    L.push("المساحة: " + fmtNum(r.area / 1e6, 3) + " كم²  =  " + fmtNum(r.area / 4200, 1) + " فدان");
+    L.push("المساحة: " + fmtNum(r.area / 1e6, 3) + " كم²  =  " + fmtNum(r.area, 0) + " م²");
     L.push("نظام الإحداثيات: WGS84");
     L.push("");
     L.push("الأركان:");
@@ -933,6 +962,77 @@ details.how b{color:var(--ink)}
     return "coordinates-" + d.getFullYear() + pad(d.getMonth() + 1, 2) + pad(d.getDate(), 2) + "." + ext;
   }
 
+  /* ---------- print / PDF report (A4, black on white) ---------- */
+  function sketchForPrint() {
+    try {
+      var box = el("sketch"), prev = box.innerHTML;
+      renderSketch(560, 220);
+      var svg = box.innerHTML;
+      if (state.mode !== "sketch") box.innerHTML = prev;
+      return svg
+        .replace(/fill="#f7f4ee"/g, 'fill="#ffffff"')
+        .replace(/rgba\(201,154,60,\.20\)/g, "#eeeeee")
+        .replace(/#a87d24/g, "#000000").replace(/#103038/g, "#000000")
+        .replace(/#c99a3c/g, "#000000").replace(/#41545c/g, "#000000")
+        .replace(/#5c6d75/g, "#000000").replace(/#13242c/g, "#000000")
+        .replace(/#e2dccd/g, "#e8e8e8").replace(/#e4ddcf/g, "#999999");
+    } catch (e) { return ""; }
+  }
+
+  function buildPrintSheet() {
+    var sheet = el("printSheet");
+    if (!state.res) { sheet.innerHTML = ""; return; }
+    var r = state.res, pts = state.pts, d = new Date();
+    var dateTxt = pad(d.getDate(), 2) + "/" + pad(d.getMonth() + 1, 2) + "/" + d.getFullYear() +
+      " — " + pad(d.getHours(), 2) + ":" + pad(d.getMinutes(), 2);
+    var unitTxt = state.unit === "km" ? "كم" : "م";
+    var v1 = el("side1").value, v2 = el("side2").value;
+    var h = "";
+
+    h += '<div class="ps-head">' +
+      '<h1>حاسبة إحداثيات أركان الرخصة</h1>' +
+      '<p class="ps-sub">محمد محفوظ — جيولوجي تعدين</p>' +
+      (r.name ? '<p class="ps-name">المنجم / الرخصة: ' + esc(r.name) + '</p>' : '') +
+      '<p class="ps-sub">تاريخ التقرير: <span class="num">' + dateTxt + '</span></p>' +
+      '</div>';
+
+    h += '<h2>المدخلات</h2><table><tbody>' +
+      '<tr><th style="width:34%">ركن البداية (أ)</th><td>خط الطول <span class="num">' + dmsText(pts[0].lon, false) +
+        '</span> — خط العرض <span class="num">' + dmsText(pts[0].lat, true) + '</span></td></tr>' +
+      '<tr><th>زاوية الانحراف</th><td><span class="num">' + r.angle + '°</span> من الشمال، مع عقارب الساعة</td></tr>' +
+      '<tr><th>الضلع أ ب</th><td><span class="num">' + esc(v1) + '</span> ' + unitTxt + '</td></tr>' +
+      '<tr><th>الضلع ب ج</th><td><span class="num">' + esc(v2) + '</span> ' + unitTxt + '</td></tr>' +
+      '</tbody></table>';
+
+    h += '<h2>الأركان الأربعة</h2><table><thead><tr><th style="width:26%">الركن</th><th>خط الطول</th><th>خط العرض</th><th>عشري (طول، عرض)</th></tr></thead><tbody>';
+    for (var i = 0; i < 4; i++) {
+      h += '<tr><td>' + NAMES[i] + ' — ' + ROLES[i] + '</td>' +
+        '<td class="num">' + dmsText(pts[i].lon, false) + '</td>' +
+        '<td class="num">' + dmsText(pts[i].lat, true) + '</td>' +
+        '<td class="num">' + pts[i].lon.toFixed(7) + ', ' + pts[i].lat.toFixed(7) + '</td></tr>';
+    }
+    h += '</tbody></table>';
+
+    h += '<h2>المساحة</h2><table><tbody>' +
+      '<tr><th style="width:34%">بالكيلومتر المربع</th><td><span class="num">' + fmtNum(r.area / 1e6, 3) + '</span> كم²</td></tr>' +
+      '<tr><th>بالمتر المربع</th><td><span class="num">' + fmtNum(r.area, 0) + '</span> م²</td></tr>' +
+      '</tbody></table>';
+
+    var sideNames = ["أ ب", "ب ج", "ج د", "د أ (الضلع الرابع)"];
+    h += '<h2>الأضلاع والانغلاق</h2><table><tbody>';
+    for (var j = 0; j < 4; j++) {
+      h += '<tr><th style="width:34%">' + sideNames[j] + '</th><td class="num">' + fmtLen(r.sides[j]) + '</td></tr>';
+    }
+    h += '</tbody></table>';
+
+    h += '<div class="ps-note"><p>' + esc(el("closureNote").innerText) + '</p></div>';
+    h += '<div class="ps-block"><h2>شكل الرخصة</h2><div class="ps-fig">' + sketchForPrint() + '</div></div>';
+    h += '<div class="ps-note"><p>' + esc(DISCLAIMER) + '</p></div>';
+    h += '<div class="ps-foot">حاسبة إحداثيات أركان الرخصة — محمد محفوظ · نظام الإحداثيات WGS84</div>';
+
+    sheet.innerHTML = h;
+  }
+
   function copyText(txt, btn) {
     function done() {
       if (!btn) return;
@@ -1004,6 +1104,7 @@ details.how b{color:var(--ink)}
   el("expCsv").addEventListener("click", function () { download(stampName("csv"), csvText(), "text/csv"); });
   el("expGeo").addEventListener("click", function () { download(stampName("geojson"), geoJsonText(), "application/geo+json"); });
   el("expKml").addEventListener("click", function () { download(stampName("kml"), kmlText(), "application/vnd.google-earth.kml+xml"); });
+  el("expPrint").addEventListener("click", function () { buildPrintSheet(); window.print(); });
 
   window.addEventListener("resize", function () {
     if (state.mode === "map" && state.map) state.map.invalidateSize();
@@ -1021,5 +1122,6 @@ details.how b{color:var(--ink)}
   showMode("map");
 })();
 </script>
+<section id="printSheet" dir="rtl" lang="ar" aria-hidden="true"></section>
 </body>
 </html>
