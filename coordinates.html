@@ -755,13 +755,13 @@ details.how b{color:var(--ink)}
     return 200000;
   }
 
-  function renderSketch(fw, fh) {
+  function renderSketch(fw, fh, fpad) {
     var box = el("sketch");
     if (!state.pts) { box.innerHTML = ""; return; }
     var xy = localXY(state.pts);
     var W = fw || Math.max(300, Math.round(box.clientWidth || 360));
     var H = fh || Math.max(240, Math.round(box.clientHeight || 300));
-    var pad = Math.min(W, H) * 0.2;
+    var pad = Math.min(W, H) * (fpad || 0.2);
     var minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity;
     xy.forEach(function (p) { minx = Math.min(minx, p.x); maxx = Math.max(maxx, p.x); miny = Math.min(miny, p.y); maxy = Math.max(maxy, p.y); });
     var w = Math.max(maxx - minx, 1), h = Math.max(maxy - miny, 1);
@@ -966,7 +966,7 @@ details.how b{color:var(--ink)}
   function sketchForPrint() {
     try {
       var box = el("sketch"), prev = box.innerHTML;
-      renderSketch(560, 220);
+      renderSketch(560, 220, 0.19);
       var svg = box.innerHTML;
       if (state.mode !== "sketch") box.innerHTML = prev;
       return svg
