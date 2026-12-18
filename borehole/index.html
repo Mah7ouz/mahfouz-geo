@@ -1975,22 +1975,37 @@ function holesToCsv(holes) {
     const key = a.name + (a.unit ? ' (' + a.unit + ')' : '');
     if (!seen.has(key)) { seen.add(key); names.push(key); }
   })));
-  const head = ['hole_id', 'easting', 'northing', 'latitude', 'longitude', 'elevation',
-    'depth_from_m', 'depth_to_m', 'lithology', 'lithology_raw', 'sample']
-    .concat(names).concat(['notes']);
+  // every column a person reads: names, labels and formatted values. The storage key goes last.
+  const head = ['hole_id', 'date', 'easting', 'northing', 'latitude', 'longitude',
+    'elevation_m', 'azimuth_deg', 'dip_deg', 'total_depth_m',
+    'depth_from_m', 'depth_to_m', 'thickness_m', 'lithology', 'lithology_as_entered',
+    'description', 'sample']
+    .concat(names)
+    .concat(['interval_notes', 'hole_notes', 'hole_key']);
   const q = v => {
     const s = v == null ? '' : String(v);
     return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   };
+  const num2 = v => (v == null || v === '' || isNaN(v)) ? '' : +Number(v).toFixed(2);
   const lines = [head.map(q).join(',')];
   holes.forEach(h => h.intervals.forEach(iv => {
     const byName = {};
     (iv.assays || []).forEach(a => { byName[a.name + (a.unit ? ' (' + a.unit + ')' : '')] = a.value; });
-    lines.push([
-      h.id, h.easting, h.northing,
-      h.lat != null ? h.lat.toFixed(6) : '', h.lon != null ? h.lon.toFixed(6) : '',
-      h.elevation, fmt(iv.from, 2), fmt(iv.to, 2), iv.lith, iv.lithRaw, iv.sample
-    ].concat(names.map(n => byName[n] == null ? '' : byName[n])).concat([iv.notes]).map(q).join(','));
+    const row = [
+      h.name,                                   // the identifier he typed, not the storage key
+      holeDateStr(h),
+      num2(h.easting), num2(h.northing),
+      h.lat != null ? (+h.lat).toFixed(6) : '',
+      h.lon != null ? (+h.lon).toFixed(6) : '',
+      num2(h.elevation), num2(h.azimuth), num2(h.dip), num2(h.totalDepth),
+      num2(iv.from), num2(iv.to), num2(iv.to - iv.from),
+      iv.lith || '',
+      iv.lithRaw && iv.lithRaw !== iv.lith ? iv.lithRaw : '',
+      iv.desc || '',
+      iv.sample || ''
+    ].concat(names.map(n => (byName[n] == null ? '' : byName[n])))
+     .concat([iv.notes || '', h.notes || '', h.id]);
+    lines.push(row.map(q).join(','));
   }));
   return '\uFEFF' + lines.join('\r\n');
 }
