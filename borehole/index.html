@@ -3577,6 +3577,9 @@ async function openIntervalSheet(holeId, index) {
 
 /* ---------------- data view ---------------- */
 function renderData() {
+  /* every settings control is painted from stored state here, never from a default */
+  const swMaps = document.getElementById('swOnlineMaps');
+  if (swMaps) swMaps.checked = onlineMaps();
   const n = State.holes.length;
   const ivs = State.holes.reduce((a, h) => a + h.intervals.length, 0);
   const bytes = new Blob([JSON.stringify(State.holes)]).size;
@@ -3750,7 +3753,6 @@ function wireSettingsPanels() {
 
     const swMaps = document.getElementById('swOnlineMaps');
     if (swMaps) {
-      swMaps.checked = onlineMaps();
       swMaps.addEventListener('change', async () => {
         const on = !!swMaps.checked;
         setOnlineMaps(on);
